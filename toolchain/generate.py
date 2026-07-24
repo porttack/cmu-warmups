@@ -393,9 +393,32 @@ def place_figure_row(doc, items, cols, figcache):
         run.add_picture(figcache[spec], width=Inches(min(6.5, wpx / 96.0)))
 
 
-def render_items(doc, items, figcache):
-    """Render a list of items, grouping consecutive figures that share the
-    same cols=N hint into one side-by-side table instead of stacking them."""
+def hint_q(hint):
+    """Bare `q` token anywhere in hint marks "this row starts a new
+    question" — see README."""
+    return re.search(r"\bq\b", str(hint or "")) is not None
+
+
+def group_items(items):
+    """Split items into questions: a run starting at a `q`-flagged item (or
+    unconditionally the very first item) and absorbing every following item
+    that isn't itself `q`-flagged."""
+    groups = []
+    i = 0
+    while i < len(items):
+        group = [items[i]]
+        i += 1
+        while i < len(items) and not hint_q(items[i]["hint"]):
+            group.append(items[i])
+            i += 1
+        groups.append(group)
+    return groups
+
+
+def render_group(doc, items, figcache):
+    """Render one question's items, grouping consecutive figures that share
+    the same cols=N hint into one side-by-side table instead of stacking
+    them."""
     i = 0
     while i < len(items):
         it = items[i]
@@ -411,6 +434,20 @@ def render_items(doc, items, figcache):
         else:
             render_item(doc, it, figcache)
             i += 1
+
+
+def render_items(doc, items, figcache, numbered=False):
+    """`numbered` prefixes each question with a bold "N." paragraph, kept
+    with the first line of its question (keep_with_next). Best-effort only —
+    Word's layout engine decides where the rest of a question's paragraphs
+    land."""
+    for idx, group in enumerate(group_items(items)):
+        if numbered:
+            p = doc.add_paragraph()
+            _no_space(p, before=4, after=0)
+            _run(p, str(idx + 1) + ".", bold=True, size=THEME["base_pt"], color=THEME["accent"])
+            p.paragraph_format.keep_with_next = True
+        render_group(doc, group, figcache)
 
 
 def render_item(doc, it, figcache):
@@ -533,20 +570,20 @@ def cover_page(doc, course, unit, ws):
              "Mark your own or a partner\u2019s work \u2014 it does not count against you.", size=11)
 
 
-def build_warmup(doc, w):
+def build_warmup(doc, w, number_questions=False, number_vocab=False):
     header_block(doc, w)
     strip_block(doc, w)
     figcache = doc._figcache
     if w["vocab"]:                     # no vocab rows -> no heading, no gap
         section_label(doc, "Vocabulary \u2014 write each in your own words")
-        render_items(doc, w["vocab"], figcache)
+        render_items(doc, w["vocab"], figcache, numbered=number_vocab)
     section_label(doc, "Part 1")
-    render_items(doc, w["part1"], figcache)
+    render_items(doc, w["part1"], figcache, numbered=number_questions)
     part2_bar(doc)
-    render_items(doc, w["part2"], figcache)
+    render_items(doc, w["part2"], figcache, numbered=number_questions)
 
 
-def build_unit(rows, course, unit, out_dir):
+def build_unit(rows, course, unit, out_dir, number_questions=False, number_vocab=False):
     doc = new_doc()
     doc._figcache = {}
     ws = [warmup_from_rows([r for r in rows if r["page"] == pg and r["course"] == course and str(r["unit"]) == str(unit)])
@@ -554,14 +591,14 @@ def build_unit(rows, course, unit, out_dir):
     cover_page(doc, course, unit, ws)
     for w in ws:
         doc.add_page_break()
-        build_warmup(doc, w)
+        build_warmup(doc, w, number_questions, number_vocab)
     name = "%s-Unit%s-Workbook.docx" % (course.upper(), unit)
     path = os.path.join(out_dir, name)
     doc.save(path)
     return path, len(ws)
 
 
-def build_course(rows, course, out_dir):
+def build_course(rows, course, out_dir, number_questions=False, number_vocab=False):
     doc = new_doc()
     doc._figcache = {}
     unitset = sorted({r["unit"] for r in rows if r["course"] == course}, key=lambda u: int(u))
@@ -575,7 +612,7 @@ def build_course(rows, course, out_dir):
         cover_page(doc, course, unit, ws)
         for w in ws:
             doc.add_page_break()
-            build_warmup(doc, w)
+            build_warmup(doc, w, number_questions, number_vocab)
     path = os.path.join(out_dir, "%s-Full-Workbook.docx" % course.upper())
     doc.save(path)
     return path
@@ -587,18 +624,22 @@ def main():
     ap.add_argument("--course", default="cs1")
     ap.add_argument("--unit", default=None)
     ap.add_argument("--out", default="out")
+    ap.add_argument("--number-questions", action="store_true",
+                     help="prefix each Part 1/Part 2 question with 1., 2., ... (restarting at 1 for Part 2)")
+    ap.add_argument("--number-vocab", action="store_true",
+                     help="prefix each vocabulary term with 1., 2., ...")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rows = load_rows(a.csv)
     if a.unit:
-        path, n = build_unit(rows, a.course, a.unit, a.out)
+        path, n = build_unit(rows, a.course, a.unit, a.out, a.number_questions, a.number_vocab)
         print("built", path, "(%d warm-ups)" % n)
     else:
         units = sorted({r["unit"] for r in rows if r["course"] == a.course}, key=lambda u: int(u))
         for u in units:
-            path, n = build_unit(rows, a.course, u, a.out)
+            path, n = build_unit(rows, a.course, u, a.out, a.number_questions, a.number_vocab)
             print("built", path, "(%d warm-ups)" % n)
-        print("built", build_course(rows, a.course, a.out))
+        print("built", build_course(rows, a.course, a.out, a.number_questions, a.number_vocab))
 
 
 if __name__ == "__main__":

@@ -27,8 +27,9 @@ pages unless you want minima's header landing in the middle of a printed workboo
 ## The tools
 
 - **Build & download** — pick a warm-up, a unit, or the whole course; adjust
-  writing-line height, text size, accent color, figure width, and page mode;
-  download PDF (via the browser's print dialog) or a real `.docx`.
+  writing-line height, text size, accent color, figure width, page mode, and
+  question numbering; download PDF (via the browser's print dialog) or a
+  real `.docx`.
   - **Page mode** — how many pages each warm-up prints as: **Always 2
     pages** (content-based like the other modes — vocab, Part 1, and Part 2
     flow continuously with no forced split — but capped to exactly 2 pages:
@@ -41,10 +42,13 @@ pages unless you want minima's header landing in the middle of a printed workboo
     **Any number** (content-based, no rounding — the fewest pages the
     content needs, odd counts allowed). Even/Any measure real rendered
     height in the browser, so they honor the current writing-line height,
-    text size, and figure width; only whole problems are kept from
-    splitting across a page break, not whole sections. The `.docx` export
-    mirrors the same mode, though Word repaginates on its own so Even-mode
-    padding there is best-effort.
+    text size, and figure width; only whole questions are kept from
+    splitting across a page break (see "Questions" below), not whole
+    sections. The `.docx` export mirrors the same mode, though Word
+    repaginates on its own so Even-mode padding there is best-effort.
+  - **Number questions / Number vocabulary** — two independent checkboxes
+    that prefix each question (see "Questions" below) with 1., 2., … Off by
+    default.
 - **Warm-up editor** — edit vocabulary, Part 1 / Part 2, and figures with a live
   preview, then export an updated `content.csv`.
 - **Live preview** — poll a published Google Sheet and re-render on a timer.
@@ -61,6 +65,8 @@ pages unless you want minima's header landing in the middle of a printed workboo
   uses 1–8, Unit 2 uses 11–16, so pages can be inserted later without renumbering.
 - **page** — the row-group key for one warm-up (`w1`, `w2`, …).
 - **section** — `meta` (topic and "I can…" skills), `vocab`, `part1`, `part2`.
+- **seq** — sort key for rows within the same `section`; purely ordering, no
+  other meaning. Rows with equal `seq` fall back to file order.
 - **type** — `topic`, `ican`, `vocab`, `p` (prompt plus writing lines), `code`,
   `figure`, `label`, `lines`, `note` (bordered callout box), `error` (a Python
   error message, shown shaded and monospace with an automatic "Python says:"
@@ -70,8 +76,12 @@ pages unless you want minima's header landing in the middle of a printed workboo
 - **hint** — `n=N` writing lines for a prompt or vocab term; `w=NNN` display width
   for a figure; `h=NN` cell height in px for a table; `head=0` on a table to
   treat every row as data (no header row); `cols=N` on a figure to sit it
-  side by side with the next N-1 figures that also carry `cols=N`. `match`
-  rows ignore `hint`.
+  side by side with the next N-1 figures that also carry `cols=N`; a bare `q`
+  token marking "start of a new question" (see below). `match` rows ignore
+  `hint`. Multiple hint keys can sit in the same cell — there's no formally
+  enforced separator (each key is pulled out independently by its own regex,
+  wherever it lands in the string), but new content should use `;` to
+  separate them, e.g. `w=230;cols=2;q`.
 - **figure** — a figure spec; blank on non-figure rows.
 
 ### Type recipes
@@ -108,6 +118,37 @@ Common `type`/`hint` combinations, since the two columns interact:
 - **Anything else** — an unrecognised `type` renders exactly like `p`
   (markdown-enabled text plus `hint`-controlled writing lines), so a typo in
   this column degrades gracefully instead of breaking the page.
+
+### Questions (`hint=q`)
+
+A bare `q` in `hint` marks a row as the start of a new question. Every row
+after it, up to the next `q`-flagged row (or the end of the section), is
+part of that same question — this is the unit both pagination and
+numbering use:
+
+- **Pagination**: a question is never split across a page break. Without
+  any `q` at all in a section, every row is its own question (today's
+  default) *except* `figure` and `lines` rows, which never start one on
+  their own and always stay attached to whatever came before — so a prompt
+  and its illustrating figure, or a `label`/`code` block and its trailing
+  writing lines, can't get separated by a page break even without adding a
+  single `q`.
+- **Numbering**: the Build & download tool's **Number questions** option
+  prefixes each question in Part 1 and Part 2 with 1., 2., … — Part 1 and
+  Part 2 count separately, each restarting at 1. **Number vocabulary** does
+  the same for vocabulary terms, independently of the other toggle. Both
+  are off by default. `toolchain/generate.py` has matching
+  `--number-questions` / `--number-vocab` flags.
+
+The `content.csv` shipped in this repo already has a first-pass `q` on
+every row except `figure`/`lines` — a mechanical default, not a hand-tuned
+one. Rows that are really one compound question (a `label` setting up a
+`code` block, its figure, and the writing lines that answer it) will show
+up as several numbered questions until someone removes the extra `q`s by
+hand; the alternative (auto-merging them) risks the opposite mistake —
+silently combining two genuinely separate questions into one — which is
+harder to notice and worse to get wrong. Treat this as something to refine
+warm-up by warm-up over time, not a one-time migration to finish.
 
 ### Meta rows (`section=meta`)
 
@@ -206,6 +247,7 @@ pip install python-docx pillow
 cd toolchain
 python generate.py                        # every unit + full course → out/
 python generate.py --unit 1
+python generate.py --number-questions --number-vocab   # see "Questions" above
 python preview.py --scope unit --unit 1   # self-contained offline HTML
 node build_content.js                     # regenerate content.csv from the authoring script
 ```

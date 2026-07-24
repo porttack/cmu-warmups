@@ -340,6 +340,7 @@
   function hintH(hint, dflt) { var m = /h\s*=\s*(\d+)/.exec(hint || ""); return m ? +m[1] : dflt; }
   function hintNoHead(hint) { return /head\s*=\s*0/.test(String(hint || "")); }
   function hintCols(hint) { var m = /cols\s*=\s*(\d+)/.exec(hint || ""); return m ? +m[1] : null; }
+  function hintQ(hint) { return /\bq\b/.test(String(hint || "")); }
 
   /* table content: rows separated by newline, cells by | (shared by all renderers) */
   function tableRows(content) {
@@ -402,15 +403,28 @@
     return '<div class="prompt"><div class="ptext">' + mdInline(it.content) + "</div>" + (n > 0 ? lines(n) : "") + "</div>";
   }
 
-  /* Render a list of items, grouping consecutive figures that share the same
-   * cols=N hint into one side-by-side row instead of stacking them. */
-  function itemsHTML(items) {
-    var out = "", i = 0;
+  /* Split items into questions: a run starting at a `q`-flagged item (or
+   * unconditionally the very first item) and absorbing every following item
+   * that isn't itself `q`-flagged — see "start of a new question" in README. */
+  function groupItems(items) {
+    var groups = [], i = 0;
     while (i < items.length) {
-      var it = items[i], c = it.type === "figure" ? hintCols(it.hint) : null;
+      var group = [items[i]]; i++;
+      while (i < items.length && !hintQ(items[i].hint)) { group.push(items[i]); i++; }
+      groups.push(group);
+    }
+    return groups;
+  }
+
+  /* Render one question's items, grouping consecutive figures that share the
+   * same cols=N hint into one side-by-side row instead of stacking them. */
+  function groupHTML(group) {
+    var out = "", i = 0;
+    while (i < group.length) {
+      var it = group[i], c = it.type === "figure" ? hintCols(it.hint) : null;
       if (c && c >= 2) {
         var run = [it], j = i + 1;
-        while (j < items.length && items[j].type === "figure" && hintCols(items[j].hint) === c) { run.push(items[j]); j++; }
+        while (j < group.length && group[j].type === "figure" && hintCols(group[j].hint) === c) { run.push(group[j]); j++; }
         out += '<div class="figcols">' + run.map(itemHTML).join("") + "</div>";
         i = j;
       } else {
@@ -419,6 +433,20 @@
       }
     }
     return out;
+  }
+
+  function numberedHTML(n, html) {
+    return '<div class="qnum"><span class="qno">' + n + '.</span><div class="qbody">' + html + "</div></div>";
+  }
+
+  /* `numbered` prefixes each question with its 1-based position among these
+   * items (Part 1 and Part 2 each restart at 1, since warmupHTML calls this
+   * separately for each). */
+  function itemsHTML(items, numbered) {
+    return groupItems(items).map(function (group, idx) {
+      var html = groupHTML(group);
+      return numbered ? numberedHTML(idx + 1, html) : html;
+    }).join("");
   }
 
   function headerHTML(w) {
@@ -448,10 +476,10 @@
     var vocab = w.vocab || [];
     var p1 = headerHTML(w) + stripHTML(w) +
       (vocab.length ? '<div class="seclabel">Vocabulary — write each in your own words</div>' +
-        itemsHTML(vocab) : "");
-    var p2 = '<div class="seclabel">Part 1</div>' + itemsHTML(w.part1) +
+        itemsHTML(vocab, opts.numberVocab) : "");
+    var p2 = '<div class="seclabel">Part 1</div>' + itemsHTML(w.part1, opts.numberQuestions) +
       '<div class="part2bar">PART 2</div>' +
-      itemsHTML(w.part2);
+      itemsHTML(w.part2, opts.numberQuestions);
     return '<section class="page" data-page="' + esc(w.page) + '">' + p1 + '</section>' +
            '<section class="page">' + p2 + "</section>";
   }
@@ -517,6 +545,9 @@
 ".srow .sopt{white-space:nowrap;text-align:right}",
 ".seclabel{font-weight:700;margin:14px 0 4px;border-bottom:2px solid var(--accent);padding-bottom:2px}",
 ".part2bar{background:var(--shade);border-left:4px solid var(--accent);padding:5px 8px;font-weight:700;margin:14px 0 6px}",
+".qnum{display:flex;gap:8px;align-items:flex-start}",
+".qnum>.qno{font-weight:800;flex:0 0 auto;min-width:1.4em;color:var(--accent)}",
+".qnum>.qbody{flex:1 1 auto;min-width:0}",
 ".prompt{margin:8px 0}.ptext{margin-bottom:4px}",
 ".vocab{margin:6px 0}.vocab .term{font-weight:700}",
 ".ilabel{font-weight:700;margin:8px 0 2px}",

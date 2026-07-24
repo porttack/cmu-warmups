@@ -287,6 +287,26 @@ const demoWarmups = [
         content: "origin :: how puffy or spiky a star is\nroundness :: (0, 0) — the top-left corner" } ] })
 ];
 
+/* Wild-guess `q` hints (marks "start of a new question" — see README):
+ * every vocab/part1/part2 item gets one, except figure/lines rows, which
+ * never stand alone as a question and so stay merged into whatever
+ * question precedes them. A `p` with hint=n=0 still gets its own `q` even
+ * when it reads like a lead-in (e.g. "mark the point" before a blank grid)
+ * — telling that apart from a genuinely standalone n=0 prompt isn't
+ * reliable from type/hint alone, and wrongly merging two real questions is
+ * a worse mistake than leaving a compound one split. Authors can
+ * hand-adjust from here. */
+function addQuestionHints(w) {
+  ["vocab", "part1", "part2"].forEach((sec) => {
+    (w[sec] || []).forEach((it) => {
+      if (it.type === "figure" || it.type === "lines") return;
+      it.hint = it.hint ? (it.hint + ";q") : "q";
+    });
+  });
+  return w;
+}
+warmups.concat(demoWarmups).forEach(addQuestionHints);
+
 let rows = [];
 warmups.concat(demoWarmups).forEach((w) => { rows = rows.concat(L.rowsFromWarmup(w)); });
 fs.writeFileSync("content.csv", L.toCSV(rows, L.COLS));

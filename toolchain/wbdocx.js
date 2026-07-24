@@ -77,6 +77,7 @@
     if (o.allBorder) { var b = { style: BS.SINGLE, size: 4, color: o.allBorder, space: 2 };
       spec.border = { top: b, bottom: b, left: b, right: b }; }
     if (o.pageBreakBefore) spec.pageBreakBefore = true;
+    if (o.keepNext) spec.keepNext = true;
     if (o.align) spec.alignment = o.align;
     if (o.bullet) spec.bullet = { level: 0 };
     if (o.tabs) spec.tabStops = o.tabs;
@@ -108,6 +109,7 @@
   function hintW(hint, d) { var m = /w\s*=\s*(\d+)/.exec(hint || ""); return m ? +m[1] : d; }
   function hintH(hint, d) { var m = /h\s*=\s*(\d+)/.exec(hint || ""); return m ? +m[1] : d; }
   function hintCols(hint) { var m = /cols\s*=\s*(\d+)/.exec(hint || ""); return m ? +m[1] : null; }
+  function hintQ(hint) { return /\bq\b/.test(String(hint || "")); }
 
   /* --------- page pieces (mirror generate.py) --------- */
   function headerBlock(w) {
@@ -237,15 +239,28 @@
     return [para(mdRuns(it.content, { size: THEME.base }), { before: 80, after: 40 })].concat(n > 0 ? writingLines(n) : []);
   }
 
-  /* Render a list of items, grouping consecutive figures that share the same
-   * cols=N hint into one side-by-side table instead of stacking them. */
-  function sectionParas(items, figMap) {
-    var out = [], i = 0;
+  /* Split items into questions: a run starting at a `q`-flagged item (or
+   * unconditionally the very first item) and absorbing every following item
+   * that isn't itself `q`-flagged \u2014 mirrors groupItems() in wblib.js. */
+  function groupItems(items) {
+    var groups = [], i = 0;
     while (i < items.length) {
-      var it = items[i], c = it.type === "figure" ? hintCols(it.hint) : null;
+      var group = [items[i]]; i++;
+      while (i < items.length && !hintQ(items[i].hint)) { group.push(items[i]); i++; }
+      groups.push(group);
+    }
+    return groups;
+  }
+
+  /* Render one question's items, grouping consecutive figures that share the
+   * same cols=N hint into one side-by-side table instead of stacking them. */
+  function groupParas(group, figMap) {
+    var out = [], i = 0;
+    while (i < group.length) {
+      var it = group[i], c = it.type === "figure" ? hintCols(it.hint) : null;
       if (c && c >= 2) {
         var run = [it], j = i + 1;
-        while (j < items.length && items[j].type === "figure" && hintCols(items[j].hint) === c) { run.push(items[j]); j++; }
+        while (j < group.length && group[j].type === "figure" && hintCols(group[j].hint) === c) { run.push(group[j]); j++; }
         out.push(figureRowsTable(run, c, figMap));
         i = j;
       } else {
@@ -256,19 +271,37 @@
     return out;
   }
 
-  function warmupParas(w, figMap) {
+  /* `numbered` prefixes each question with a bold "N." paragraph, kept with
+   * the first line of its question (`keepNext`). Best-effort only \u2014 Word's
+   * layout engine decides where the rest of a question's paragraphs land. */
+  function sectionParas(items, figMap, numbered) {
+    var out = [];
+    groupItems(items).forEach(function (group, idx) {
+      var paras = groupParas(group, figMap);
+      if (numbered) {
+        out.push(para([run((idx + 1) + ".", { bold: true, size: THEME.base, color: THEME.accent })],
+          { before: 80, after: 0, keepNext: true }));
+      }
+      paras.forEach(function (p) { out.push(p); });
+    });
+    return out;
+  }
+
+  function warmupParas(w, figMap, opts) {
+    opts = opts || {};
+    var numbering = opts.numbering || {};
     var out = [];
     headerBlock(w).forEach(function (x) { out.push(x); });
     stripBlock(w).forEach(function (x) { out.push(x); });
     var vocab = w.vocab || [];
     if (vocab.length) {                                 // no vocab rows -> no heading, no gap
       out.push(sectionLabel("Vocabulary \u2014 write each in your own words"));
-      sectionParas(vocab, figMap).forEach(function (p) { out.push(p); });
+      sectionParas(vocab, figMap, numbering.numberVocab).forEach(function (p) { out.push(p); });
     }
     out.push(sectionLabel("Part 1"));
-    sectionParas(w.part1, figMap).forEach(function (p) { out.push(p); });
+    sectionParas(w.part1, figMap, numbering.numberQuestions).forEach(function (p) { out.push(p); });
     out.push(part2Bar());
-    sectionParas(w.part2, figMap).forEach(function (p) { out.push(p); });
+    sectionParas(w.part2, figMap, numbering.numberQuestions).forEach(function (p) { out.push(p); });
     return out;
   }
 
@@ -293,11 +326,15 @@
     return out;
   }
 
-  function unitParas(rows, course, unit, figMap) {
+  function unitParas(rows, course, unit, figMap, cfg) {
+    cfg = cfg || {};
     var pages = L.warmPages(rows, course, unit);
     var ws = pages.map(function (p) { return L.warmupFromRows(L.pageRows(rows, course, unit, p)); });
     var out = coverParas(course, unit, ws);
-    ws.forEach(function (w) { out.push(para([new PB()])); warmupParas(w, figMap).forEach(function (p) { out.push(p); }); });
+    ws.forEach(function (w) {
+      out.push(para([new PB()]));
+      warmupParas(w, figMap, { numbering: cfg.numbering }).forEach(function (p) { out.push(p); });
+    });
     return out;
   }
 
@@ -315,15 +352,15 @@
     if (cfg.options && cfg.options.lineHeightPt) THEME.lineTwips = Math.round(cfg.options.lineHeightPt * 20);
     var scope = cfg.scope || "unit", body;
     if (scope === "warmup") {
-      body = warmupParas(L.warmupFromRows(L.pageRows(rows, cfg.course, cfg.unit, cfg.page)), figMap);
+      body = warmupParas(L.warmupFromRows(L.pageRows(rows, cfg.course, cfg.unit, cfg.page)), figMap, { numbering: cfg.numbering });
     } else if (scope === "course") {
       body = []; var first = true;
       L.units(rows, cfg.course).forEach(function (u) {
         if (!first) body.push(para([new PB()])); first = false;
-        unitParas(rows, cfg.course, u, figMap).forEach(function (p) { body.push(p); });
+        unitParas(rows, cfg.course, u, figMap, { numbering: cfg.numbering }).forEach(function (p) { body.push(p); });
       });
     } else {
-      body = unitParas(rows, cfg.course, cfg.unit, figMap);
+      body = unitParas(rows, cfg.course, cfg.unit, figMap, { numbering: cfg.numbering });
     }
     return new D.Document({
       styles: { default: { document: { run: { font: "Calibri", size: THEME.base } } } },
