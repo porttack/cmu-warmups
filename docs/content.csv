@@ -166,13 +166,6 @@ cs1,2,16,w16,part1,8,code,"livs = 3
 lives = livs - 1",q,
 cs1,2,16,w16,part1,9,p,This code has a typo bug. Find it and write the corrected two lines.,n=2;q,
 cs1,2,16,w16,part2,10,p,Add a comment (#) that explains what lives = lives - 1 does in a game.,n=2;q,
-cs0,9,99,w99,meta,0,topic,Test bench,,
-cs0,9,99,w99,meta,1,ican,I can render every item type,,
-cs0,9,99,w99,meta,2,ican,I can spot a regression,,
-cs0,9,99,w99,meta,3,reflect,Battleship was,,
-cs0,9,99,w99,meta,4,checkin,Check-in — battery: my mental battery is at about ____ % because,,
-cs0,9,99,w99,part1,5,p,This page has no vocabulary rows at all.,n=2;q,
-cs0,9,99,w99,part2,6,p,Stretch prompt.,n=2;q,
 csN-demo,1,1,w1,meta,0,topic,Page anatomy and the meta rows,,
 csN-demo,1,1,w1,meta,1,ican,I can name the four sections a row can belong to.,,
 csN-demo,1,1,w1,meta,2,ican,I can tell which meta row produced each part of page 1.,,
@@ -595,3 +588,366 @@ opacity :: the outline color of a shape
 rotateAngle :: how see-through a shape is",q,
 cs0,1,115,w115,part2,13,p,Unit 1 is nearly done. Three things I can build now that I couldn't in August:,n=0;q,
 cs0,1,115,w115,part2,14,lines,,n=3,
+cs0,2,201,w201,meta,0,topic,Naming Shapes & Mouse Events (2.1),,
+cs0,2,201,w201,meta,1,ican,I can read a whole program and say what it draws,,
+cs0,2,201,w201,meta,2,ican,I can list shapes in back-to-front order,,
+cs0,2,201,w201,meta,3,reflect,Unit 1 ended and I feel,,
+cs0,2,201,w201,meta,4,checkin,"Check-in — weather report, my brain today is (sunny / cloudy / foggy / stormy):",,
+cs0,2,201,w201,part1,5,note,"TWO BIG NEW IDEAS:  ① NAMES: `ball = Circle(200, 200, 50)` gives a shape a name, so later code can change it: `ball.fill = 'red'`.  ② EVENTS: `def onMousePress(mouseX, mouseY):` — ends with a COLON, and every line inside it is INDENTED.",,
+cs0,2,201,w201,part1,6,p,"PREDICT — read all three lines, then describe the final canvas (no sketching):",n=0;q,
+cs0,2,201,w201,part1,7,code,"b = Circle(200, 200, 50)
+b.fill = 'red'
+b.centerX = 300",,
+cs0,2,201,w201,part1,8,lines,,n=2,
+cs0,2,201,w201,part1,9,p,Label the three parts. Word bank (out of order): **value  name  property**,n=0;q,
+cs0,2,201,w201,part1,10,code,ball . fill = 'red',,
+cs0,2,201,w201,part1,11,lines,,n=1,
+cs0,2,201,w201,part2,12,p,"In this program, circle the line that runs ONLY when the mouse is pressed:",n=0;q,
+cs0,2,201,w201,part2,13,code,"s = Star(200, 200, 60, 5)
+def onMousePress(mouseX, mouseY):
+    s.fill = 'gold'",,
+cs0,2,201,w201,part2,14,p,"FIND THE ERROR: `def onMousePress(mouseX, mouseY)`  Fix:",n=1;q,
+cs0,2,201,w201,part2,15,p,FIND THE ERROR — what's wrong with the SECOND line here?,n=0;q,
+cs0,2,201,w201,part2,16,code,"def onMousePress(mouseX, mouseY):
+b.fill = 'blue'",,
+cs0,2,201,w201,part2,17,lines,,n=1,
+cs0,2,201,w201,part2,18,p,"TRACE: inside onMousePress is `b.centerX = mouseX`. The mouse is pressed at (350, 100). Now `b.centerX =` ____   Pressed again at (50, 300). Now `b.centerX =` ____",n=0;q,
+cs0,2,202,w202,meta,0,topic,Names & Properties Practice (2.1),,
+cs0,2,202,w202,meta,1,ican,I can give a shape a name with =,,
+cs0,2,202,w202,meta,2,ican,I can write a def line that ends with a colon,,
+cs0,2,202,w202,meta,3,reflect,Events are,,
+cs0,2,202,w202,meta,4,checkin,Check-in — speed bump: one thing competing for my attention today:,,
+cs0,2,202,w202,part1,5,p,"WRITE THE CODE — two lines: name a star `s` at (200, 200), radius 60, 5 points … then make its roundness 90.",n=2;q,
+cs0,2,202,w202,part1,6,p,FIND THE ERROR: `ball.Fill = 'red'` (hint: Python cares about capital letters)  Fix:,n=1;q,
+cs0,2,202,w202,part1,7,p,"PREDICT — the program below draws a circle, then the mouse is pressed TWICE. What color is the circle at the end, and why?",n=0;q,
+cs0,2,202,w202,part1,8,code,"b = Circle(200, 200, 80, fill='blue')
+def onMousePress(mouseX, mouseY):
+    b.fill = 'green'",,
+cs0,2,202,w202,part1,9,lines,,n=2,
+cs0,2,202,w202,part2,10,p,WRITE an onMousePress that changes the background to a color you choose (two lines — remember the colon and the indent):,n=2;q,
+cs0,2,202,w202,part2,11,p,TRACE TABLE — inside onMousePress: `b.centerX = mouseX` and `b.centerY = mouseY`. Fill in where the circle lands:,n=0;q,
+cs0,2,202,w202,part2,12,table,"Mouse pressed at…|b.centerX|b.centerY
+(120, 340)||
+(400, 0)||
+(200, 200)||",,
+cs0,2,202,w202,part2,13,p,"Invent your own find-the-error line (use a name, a property, or a def) and trade with a neighbor:",n=1;q,
+cs0,2,203,w203,meta,0,topic,Following the Mouse (2.2),,
+cs0,2,203,w203,meta,1,ican,I can change a named shape inside onMousePress,,
+cs0,2,203,w203,meta,2,ican,I can trace where a shape lands from mouseX and mouseY,,
+cs0,2,203,w203,meta,3,reflect,Naming shapes is,,
+cs0,2,203,w203,meta,4,checkin,Check-in: someone in this class I could ask for help:,,
+cs0,2,203,w203,part1,5,note,"`def onMousePress` runs ONCE per click. `def onMouseMove(mouseX, mouseY):` runs EVERY time the mouse moves — mouseX and mouseY are always where the mouse is RIGHT NOW.",,
+cs0,2,203,w203,part1,6,p,PREDICT — describe what this program feels like to use:,n=0;q,
+cs0,2,203,w203,part1,7,code,"b = Circle(200, 200, 40, fill='purple')
+def onMouseMove(mouseX, mouseY):
+    b.centerX = mouseX
+    b.centerY = mouseY",,
+cs0,2,203,w203,part1,8,lines,,n=2,
+cs0,2,203,w203,part1,9,p,MATCH — draw a line:,n=0;q,
+cs0,2,203,w203,part1,10,match,"onMousePress :: runs while the mouse moves WITH the button held down
+onMouseMove :: runs once each time the button is clicked
+onMouseDrag :: runs every time the mouse moves",,
+cs0,2,203,w203,part2,11,p,"In #1's program, only the centerX line is kept (centerY line deleted). Now how does the circle move?",n=1;q,
+cs0,2,203,w203,part2,12,p,"FIND THE ERROR: `def onMouseMove(mousex, mousey):` (capital letters matter!)  Fix:",n=1;q,
+cs0,2,203,w203,part2,13,p,WRITE THE CODE — make a Label named `tag` that says hi … then an onMouseMove that keeps it under the mouse (3–4 lines):,n=4;q,
+cs0,2,204,w204,meta,0,topic,Mouse Practice (2.2),,
+cs0,2,204,w204,meta,1,ican,"I can tell onMousePress, onMouseMove, and onMouseDrag apart",,
+cs0,2,204,w204,meta,2,ican,I can make a shape follow the mouse,,
+cs0,2,204,w204,meta,3,reflect,Following the mouse is,,
+cs0,2,204,w204,meta,4,checkin,Check-in: one thing I figured out this week:,,
+cs0,2,204,w204,part1,5,p,"TRACE: inside onMouseMove is `b.centerY = mouseY` (only Y!). The mouse moves to (300, 50). The circle started at (200, 200). Now the circle's center is at ( ____ , ____ )",n=0;q,
+cs0,2,204,w204,part1,6,p,"FIND THE ERROR — two lines, one bug:",n=0;q,
+cs0,2,204,w204,part1,7,code,"def onMouseDrag(mouseX, mouseY):
+b.centerX = mouseX",,
+cs0,2,204,w204,part1,8,p,Fix:,n=1,
+cs0,2,204,w204,part1,9,p,"A drawing app should leave a dot everywhere the mouse DRAGS. Which handler does it need, and what one line goes inside it?",n=2;q,
+cs0,2,204,w204,part2,10,p,DESIGN — describe (in words) a program you could build with onMouseMove or onMouseDrag. What follows the mouse? What changes?,n=2;q,
+cs0,2,204,w204,part2,11,p,"GRADE THIS PROGRAM — THREE bugs. Circle each, fix beside it. (One line is correct!)",n=0;q,
+cs0,2,204,w204,part2,12,code,"1  b = Circle(200, 200, 40
+2  def onMousemove(mouseX, mouseY):
+3      b.centerX = mouseX
+4      b.centery = mouseY",,
+cs0,2,204,w204,part2,13,lines,,n=3,
+cs0,2,205,w205,meta,0,topic,Animation with onStep (2.3),,
+cs0,2,205,w205,meta,1,ican,I can write a mouse handler with the colon and indent,,
+cs0,2,205,w205,meta,2,ican,I can trace a shape from mouseX and mouseY,,
+cs0,2,205,w205,meta,3,reflect,The mouse exercises were,,
+cs0,2,205,w205,meta,4,checkin,Check-in — battery: my mental battery is at about ____ % because ____,,
+cs0,2,205,w205,part1,5,note,"`def onStep():` runs about 30 times EVERY SECOND, all by itself — that's how things move on their own.  `b.centerX += 5` means ""add 5 to what's already there.""  `=` teleports.  `+=` glides.",,
+cs0,2,205,w205,part1,6,p,"SORT — which line TELEPORTS the circle, and which makes it GLIDE when repeated?  `b.centerX = 300` → ____   `b.centerX += 5` → ____",n=0;q,
+cs0,2,205,w205,part1,7,p,"TRACE TABLE — b.centerX starts at 100. Every step, onStep runs `b.centerX += 20`. Fill it in:",n=0;q,
+cs0,2,205,w205,part1,8,table,"start|after step 1|after step 2|after step 3|after step 4
+100||||",,
+cs0,2,205,w205,part1,9,p,BONUS THINK: about which step does that circle's CENTER slide off the right edge of the 400-wide canvas?  step ____,n=0;q,
+cs0,2,205,w205,part2,10,p,WRITE an onStep that makes a circle named `drop` fall slowly down the canvas (two lines):,n=2;q,
+cs0,2,205,w205,part2,11,p,FIND THE ERROR: `def onStep:`  Fix:,n=1;q,
+cs0,2,205,w205,part2,12,p,"THINK — this onStep runs `b.centerX = 250` (with `=`, not `+=`). Why does the circle sit perfectly still instead of moving?",n=2;q,
+cs0,2,206,w206,meta,0,topic,Bug Hunt III (2.3),,
+cs0,2,206,w206,meta,1,ican,I can trace += movement step by step,,
+cs0,2,206,w206,meta,2,ican,I can write an onStep that moves a shape,,
+cs0,2,206,w206,meta,3,reflect,onStep is,,
+cs0,2,206,w206,meta,4,checkin,Check-in: one way I could help a classmate today:,,
+cs0,2,206,w206,part1,5,note,"Event bugs — circle every bug, write every fix.",,
+cs0,2,206,w206,part1,6,p,`def onStep()`  Fix:,n=1;q,
+cs0,2,206,w206,part1,7,p,`def onstep():`  Fix:,n=1;q,
+cs0,2,206,w206,part1,8,p,`5 += b.centerX`  Fix:,n=1;q,
+cs0,2,206,w206,part1,9,p,"Two lines, one bug:",n=0;q,
+cs0,2,206,w206,part1,10,code,"def onMousePress(mouseX, mouseY):
+app.background = 'black'",,
+cs0,2,206,w206,part1,11,p,Fix:,n=1,
+cs0,2,206,w206,part1,12,p,`b.centerY += '10'`  Fix:,n=1;q,
+cs0,2,206,w206,part2,13,p,"GRADE THIS PROGRAM — FOUR bugs. Circle each, fix beside it. (One line is correct!)",n=0;q,
+cs0,2,206,w206,part2,14,code,"1  roller = Circle(50, 200, 30, fill='orange'
+2  def onStep():
+3      roller.centerX += 4
+4      roller.rotateangle += 4
+5      roller.border = red",,
+cs0,2,206,w206,part2,15,lines,,n=4,
+cs0,2,206,w206,part2,16,p,"This program should make a star drift upward, but it's scrambled and broken. Rewrite it correctly (3 lines):",n=0;q,
+cs0,2,206,w206,part2,17,code,"s.centerY -= 2    s = Star(200, 380, 40, 5)    def onStep()",,
+cs0,2,206,w206,part2,18,lines,,n=3,
+cs0,2,207,w207,meta,0,topic,Reading a Moving Program (2.4),,
+cs0,2,207,w207,meta,1,ican,"I can fix event bugs (colons, indents, +=)",,
+cs0,2,207,w207,meta,2,ican,I can predict where a moving shape will be,,
+cs0,2,207,w207,meta,3,reflect,Bug Hunt III was,,
+cs0,2,207,w207,meta,4,checkin,Check-in: today I want to leave class having,,
+cs0,2,207,w207,part1,5,note,Today's project is a game — this page is practice reading one.,,
+cs0,2,207,w207,part1,6,p,"READ THIS WHOLE PROGRAM, then answer below:",n=0;q,
+cs0,2,207,w207,part1,7,code,"ball = Circle(200, 20, 25, fill='crimson')
+def onStep():
+    ball.centerY += 5
+def onMousePress(mouseX, mouseY):
+    ball.centerY = 20",,
+cs0,2,207,w207,part1,8,p,Which block runs over and over by itself? ____   Which runs only when you click? ____,n=0;q,
+cs0,2,207,w207,part1,9,p,"In plain words, what does this program DO? (What falls? What does clicking do?)",n=2;q,
+cs0,2,207,w207,part2,10,p,TRACE — ball.centerY starts at 20. After 3 steps of onStep it is at ____. Then the mouse is pressed. Now it is at ____,n=0;q,
+cs0,2,207,w207,part2,11,p,CHANGE IT — write the one line you'd edit to make the ball fall TWICE as fast:,n=1;q,
+cs0,2,207,w207,part2,12,p,"DESIGN — a catching game needs the ball to restart at a RANDOM x each click, not always 200. What information would the program need? (Just describe — we'll learn the tool soon.)",n=2;q,
+cs0,2,208,w208,meta,0,topic,Unit 2 Finisher (2.4),,
+cs0,2,208,w208,meta,1,ican,I can read a moving program and say what it does,,
+cs0,2,208,w208,meta,2,ican,I can speed a shape up or slow it down,,
+cs0,2,208,w208,meta,3,reflect,The project is going,,
+cs0,2,208,w208,meta,4,checkin,Check-in: one word for how Unit 2 went:,,
+cs0,2,208,w208,part1,5,label,Speed round — all of Unit 2,,
+cs0,2,208,w208,part1,6,p,"TRACE: centerX starts at 60, onStep does `+= 30`. After 4 steps: ____",n=0;q,
+cs0,2,208,w208,part1,7,p,Which handler for: a shape that teleports to every click? ____   paint that follows a held-down mouse? ____,n=0;q,
+cs0,2,208,w208,part1,8,p,FIND THE ERROR: `def onMousePress(mouseX):`  Fix:,n=1;q,
+cs0,2,208,w208,part1,9,p,One line inside onStep to make a shape named `cloud` drift LEFT:,n=1;q,
+cs0,2,208,w208,part2,10,p,MATCH — draw a line from each term to its meaning:,n=0;q,
+cs0,2,208,w208,part2,11,match,"event :: add to what's already there
+def :: something a shape has that code can change (fill, centerX…)
+mouseX :: runs about 30 times per second
+onStep :: something happening (a click, a move, a step) that code can react to
++= :: where the mouse is, left-to-right
+property :: the word that starts an event handler",,
+cs0,2,208,w208,part2,12,p,Unit 2 is nearly done. Three things I can make MOVE now that I couldn't before:,n=0;q,
+cs0,2,208,w208,part2,13,lines,,n=3,
+cs0,3,301,w301,meta,0,topic,The if Statement (3.1),,
+cs0,3,301,w301,meta,1,ican,I can read a moving program and say what it does,,
+cs0,3,301,w301,meta,2,ican,I can write an onStep that moves a shape,,
+cs0,3,301,w301,meta,3,reflect,Unit 2 ended and I feel,,
+cs0,3,301,w301,meta,4,checkin,"Check-in — weather report, my brain today is (sunny / cloudy / foggy / stormy):",,
+cs0,3,301,w301,part1,5,note,"THE IF RULE: `if condition:` — colon, then indent, just like def. The condition is a question with a True/False answer. `==` asks ""are these equal?""  `=` puts a value in. They are different!",,
+cs0,3,301,w301,part1,6,p,True or False? Answer each condition for `b.centerX = 250`:  `b.centerX > 200` → ____   `b.centerX == 300` → ____   `b.centerX <= 250` → ____,n=0;q,
+cs0,3,301,w301,part1,7,p,"PREDICT — what color is the circle after this runs, and why?",n=0;q,
+cs0,3,301,w301,part1,8,code,"b = Circle(200, 200, 50, fill='gray')
+if b.radius > 40:
+    b.fill = 'green'",,
+cs0,3,301,w301,part1,9,lines,,n=1,
+cs0,3,301,w301,part1,10,p,FIND THE ERROR: `if b.centerX = 300:`  Fix:,n=1;q,
+cs0,3,301,w301,part2,11,p,READ THE ERROR — a student ran this:,n=0;q,
+cs0,3,301,w301,part2,12,code,"if b.radius > 40
+    b.fill = 'green'",,
+cs0,3,301,w301,part2,13,error,SyntaxError: invalid syntax,,
+cs0,3,301,w301,part2,14,p,"SyntaxError means Python couldn't even READ the line — a grammar problem, usually something missing. What's missing here?",n=1,
+cs0,3,301,w301,part2,15,p,"FIND THE ERROR — two lines, one bug:",n=0;q,
+cs0,3,301,w301,part2,16,code,"if b.centerY < 100:
+b.fill = 'red'",,
+cs0,3,301,w301,part2,17,p,Fix:,n=1,
+cs0,3,301,w301,part2,18,p,"WRITE an if: when `score` is more than 10, make the background gold (two lines):",n=2;q,
+cs0,3,302,w302,meta,0,topic,Condition Practice (3.1),,
+cs0,3,302,w302,meta,1,ican,I can answer a condition with True or False,,
+cs0,3,302,w302,meta,2,ican,I can write an if with the colon and indent,,
+cs0,3,302,w302,meta,3,reflect,if statements are,,
+cs0,3,302,w302,meta,4,checkin,Check-in — small win: one thing that went well since yesterday:,,
+cs0,3,302,w302,part1,5,p,TRACE — drop.centerY starts at 380. onStep runs `drop.centerY += 10` and then checks `if drop.centerY > 400: drop.centerY = 0`. Fill in:,n=0;q,
+cs0,3,302,w302,part1,6,table,"start|after step 1|after step 2|after step 3|after step 4
+380||||",,
+cs0,3,302,w302,part1,7,p,FIND THE ERROR: `if b.fill == red:`  Fix:,n=1;q,
+cs0,3,302,w302,part1,8,p,Circle every operator that is a QUESTION (gives True/False):  **=   ==   >   +=   <=   !=**,n=0;q,
+cs0,3,302,w302,part2,9,p,READ THE ERROR:,n=0;q,
+cs0,3,302,w302,part2,10,code,"if circl.radius > 40:
+    circle1.fill = 'green'",,
+cs0,3,302,w302,part2,11,error,NameError: name 'circl' is not defined,,
+cs0,3,302,w302,part2,12,p,"NameError means Python doesn't know that word — usually a typo in a name YOU made. What went wrong, and what's the fix?",n=1,
+cs0,3,302,w302,part2,13,p,"WRITE — inside onStep, a cloud drifts right (`cloud.centerX += 2`). Add an if so that when its centerX passes 450, it jumps back to -50 (write all three lines):",n=3;q,
+cs0,3,303,w303,meta,0,topic,Using the Keyboard (3.2),,
+cs0,3,303,w303,meta,1,ican,I can trace an if inside onStep,,
+cs0,3,303,w303,meta,2,ican,I can spot = vs == instantly,,
+cs0,3,303,w303,meta,3,reflect,Wrap-around (jumping back) is,,
+cs0,3,303,w303,meta,4,checkin,Check-in: someone in this class I could ask for help:,,
+cs0,3,303,w303,part1,5,note,"`def onKeyPress(key):` runs once per key tap. `key` holds WHICH key, as text — so you check it with a condition: `if key == 'a':` (quotes, double equals).",,
+cs0,3,303,w303,part1,6,p,PREDICT — what does pressing r do? What does pressing b do? What does pressing x do?,n=0;q,
+cs0,3,303,w303,part1,7,code,"def onKeyPress(key):
+    if key == 'r':
+        app.background = 'red'
+    if key == 'b':
+        app.background = 'blue'",,
+cs0,3,303,w303,part1,8,lines,,n=2,
+cs0,3,303,w303,part1,9,p,FIND THE ERROR: `if key == up:`  Fix:,n=1;q,
+cs0,3,303,w303,part1,10,p,"Notice the DOUBLE indent above — the color line sits inside the if, which sits inside the def. Why does it need both indents?",n=2;q,
+cs0,3,303,w303,part2,11,p,"WRITE — an onKeyPress where the **space** key makes a circle named `b` jump to the top (centerY = 50). Three lines, watch the indents:",n=3;q,
+cs0,3,303,w303,part2,12,p,READ THE ERROR:,n=0;q,
+cs0,3,303,w303,part2,13,code,"def onKeyPress(key):
+    if key == 'a':
+b.centerX -= 10",,
+cs0,3,303,w303,part2,14,error,IndentationError: expected an indented block,,
+cs0,3,303,w303,part2,15,p,"IndentationError means a line isn't pushed in where Python expects. Which line is wrong, and where should it sit?",n=1,
+cs0,3,304,w304,meta,0,topic,Keyboard Practice (3.2),,
+cs0,3,304,w304,meta,1,ican,I can write an onKeyPress with an if inside,,
+cs0,3,304,w304,meta,2,ican,I can use quotes and == to check which key,,
+cs0,3,304,w304,meta,3,reflect,The keyboard exercises are,,
+cs0,3,304,w304,meta,4,checkin,Check-in — battery: my mental battery is at about ____ % because ____,,
+cs0,3,304,w304,part1,5,p,"TRACE — a star starts at (200, 200). The player presses: right, right, up, right. Where is the star now?  ( ____ , ____ )",n=0;q,
+cs0,3,304,w304,part1,6,code,"def onKeyPress(key):
+    if key == 'right':
+        s.centerX += 20
+    if key == 'up':
+        s.centerY -= 20",,
+cs0,3,304,w304,part1,7,p,FIND THE ERROR: `if key == 'Right':` (key names are lowercase!)  Fix:,n=1;q,
+cs0,3,304,w304,part1,8,p,FIND THE ERROR: `def onKeyPress():`  Fix:,n=1;q,
+cs0,3,304,w304,part2,9,p,WRITE — add the two missing branches to #1's program so left and down work too (four lines):,n=4;q,
+cs0,3,304,w304,part2,10,p,"DESIGN — in words: a drawing or game control scheme using three keys. Which keys, and what does each do?",n=2;q,
+cs0,3,305,w305,meta,0,topic,if … else (3.3),,
+cs0,3,305,w305,meta,1,ican,I can move a shape with arrow keys,,
+cs0,3,305,w305,meta,2,ican,I can read an IndentationError and fix it,,
+cs0,3,305,w305,meta,3,reflect,Making controls is,,
+cs0,3,305,w305,meta,4,checkin,Check-in: asking questions in class feels (easy / okay / scary):,,
+cs0,3,305,w305,part1,5,note,"`else:` is the OTHERWISE branch — it runs exactly when the if's condition is False. One question, two paths, and the program always takes exactly one of them.",,
+cs0,3,305,w305,part1,6,p,"PREDICT — the mouse is pressed at (100, 300). Which branch runs, and what happens?",n=0;q,
+cs0,3,305,w305,part1,7,code,"def onMousePress(mouseX, mouseY):
+    if mouseY < 200:
+        app.background = 'skyBlue'
+    else:
+        app.background = 'darkGreen'",,
+cs0,3,305,w305,part1,8,lines,,n=1,
+cs0,3,305,w305,part1,9,p,"Same program — pressed at (350, 150). Now which branch runs?",n=1;q,
+cs0,3,305,w305,part1,10,p,FIND THE ERROR: `else` (as its own line under an if)  Fix:,n=1;q,
+cs0,3,305,w305,part2,11,p,TRACE TABLE — onStep runs `b.centerX += 50` then `if b.centerX > 300: b.fill = 'red'  else: b.fill = 'green'`. Start: centerX = 180.,n=0;q,
+cs0,3,305,w305,part2,12,table,"|after step 1|after step 2|after step 3
+centerX|||
+fill color|||",,
+cs0,3,305,w305,part2,13,p,FIND THE ERROR — one bug:,n=0;q,
+cs0,3,305,w305,part2,14,code,"if score > 10:
+    msg.value = 'You win!'
+else
+    msg.value = 'Keep going'",,
+cs0,3,305,w305,part2,15,p,Fix:,n=1,
+cs0,3,305,w305,part2,16,p,"WRITE — an if/else: if a circle's radius is bigger than 100, label it `big`, otherwise `small` (four lines, use tag.value):",n=4;q,
+cs0,3,306,w306,meta,0,topic,Bug Hunt IV (3.3),,
+cs0,3,306,w306,meta,1,ican,I can choose which branch of if/else runs,,
+cs0,3,306,w306,meta,2,ican,I can fill a trace table with values AND colors,,
+cs0,3,306,w306,meta,3,reflect,else is,,
+cs0,3,306,w306,meta,4,checkin,Check-in: one thing I figured out this week:,,
+cs0,3,306,w306,part1,5,note,"Circle every bug, write every fix.",,
+cs0,3,306,w306,part1,6,p,`if b.centerX = 200:`  Fix:,n=1;q,
+cs0,3,306,w306,part1,7,p,`if key == 'a'`  Fix:,n=1;q,
+cs0,3,306,w306,part1,8,p,`Else:`  Fix:,n=1;q,
+cs0,3,306,w306,part1,9,p,READ THE ERROR:,n=0;q,
+cs0,3,306,w306,part1,10,code,"def onStep():
+if ball.centerY > 400:
+    ball.centerY = 0",,
+cs0,3,306,w306,part1,11,error,IndentationError: expected an indented block,,
+cs0,3,306,w306,part1,12,p,"Which line, and the fix:",n=1,
+cs0,3,306,w306,part2,13,p,"GRADE THIS PROGRAM — FOUR bugs. Circle each, fix beside it. (One line is correct!)",n=0;q,
+cs0,3,306,w306,part2,14,code,"p = Circle(200, 380, 20, fill='navy'
+def onKeyPress(key):
+    if key = 'up':
+        p.centerY -= 20
+    else
+        p.fill = 'silver'",,
+cs0,3,306,w306,part2,15,lines,,n=3,
+cs0,3,306,w306,part2,16,p,"This should turn the background black at night-time (when `hour > 18`) and white otherwise, but it's scrambled. Rewrite it correctly (4 lines):",n=0;q,
+cs0,3,306,w306,part2,17,code,app.background = 'white'    if hour > 18:    else:    app.background = 'black',,
+cs0,3,306,w306,part2,18,lines,,n=4,
+cs0,3,307,w307,meta,0,topic,Do They Touch? (3.4),,
+cs0,3,307,w307,meta,1,ican,"I can fix if/else bugs (colons, ==, else placement)",,
+cs0,3,307,w307,meta,2,ican,I can rewrite a scrambled conditional,,
+cs0,3,307,w307,meta,3,reflect,Bug Hunt IV was,,
+cs0,3,307,w307,meta,4,checkin,Check-in — speed bump: one thing competing for my attention today:,,
+cs0,3,307,w307,part1,5,note,"Shapes can answer questions about touching: `b.hits(mouseX, mouseY)` — ""is this point inside me?""  `b.hitsShape(other)` — ""am I touching that shape?""  Both answer True or False, so they live inside if.",,
+cs0,3,307,w307,part1,6,p,PREDICT — what does clicking ON the circle do? What does clicking on empty canvas do?,n=0;q,
+cs0,3,307,w307,part1,7,code,"b = Circle(200, 200, 60, fill='tomato')
+def onMousePress(mouseX, mouseY):
+    if b.hits(mouseX, mouseY):
+        b.radius += 10",,
+cs0,3,307,w307,part1,8,lines,,n=2,
+cs0,3,307,w307,part1,9,p,"FIND THE ERROR: `if b.hits(mouseX, mouseY) == True`  Fix:",n=1;q,
+cs0,3,307,w307,part1,10,p,"True or False — a circle at (200, 200) with radius 60:  `b.hits(210, 210)` → ____   `b.hits(390, 390)` → ____",n=0;q,
+cs0,3,307,w307,part2,11,p,A game: the player circle `p` must reach the goal square `g`. WRITE the if (inside onStep) that shows `msg.value = 'You made it!'` when they touch (two lines):,n=2;q,
+cs0,3,307,w307,part2,12,p,"FIND THE ERROR: `if p.hitsShape(g):` … all fine, but the student wrote it OUTSIDE any def, at the top of the program. It runs once and never again. Why is that a problem for a game, and where should it live?",n=2;q,
+cs0,3,307,w307,part2,13,p,"DESIGN — in words: a touch-based rule for a game (""when ____ touches ____, then ____""):",n=2;q,
+cs0,3,308,w308,meta,0,topic,The Big Ideas (3.1–3.4),,
+cs0,3,308,w308,meta,1,ican,I can use hits and hitsShape inside an if,,
+cs0,3,308,w308,meta,2,ican,I can explain why game rules live inside onStep,,
+cs0,3,308,w308,meta,3,reflect,Collisions are,,
+cs0,3,308,w308,meta,4,checkin,Check-in: one thing that went well this week:,,
+cs0,3,308,w308,part1,5,note,"Everything on this page exists in EVERY programming language — Python, JavaScript, Scratch, all of them. Learn it once here, recognize it everywhere forever.",,
+cs0,3,308,w308,part1,6,p,MATCH — draw a line from each idea to its meaning:,n=0;q,
+cs0,3,308,w308,part1,7,match,"condition :: a value that is True or False — nothing else
+Boolean :: one of the paths code can take (the if path or the else path)
+branch :: a question the program asks that comes out True or False
+conditional :: something happening (click, keypress, step) that code reacts to
+comparison operator :: code that chooses between paths (if / else)
+event :: a symbol that compares two things: == != < >",,
+cs0,3,308,w308,part1,8,p,"Conditionals are everywhere in real life. Finish this one: IF it is raining, THEN ____ , ELSE ____",n=2;q,
+cs0,3,308,w308,part2,9,p,ERROR TYPES — match the error to what it usually means:,n=0;q,
+cs0,3,308,w308,part2,10,match,"SyntaxError :: a line isn't pushed in (or is pushed in) where Python expects
+NameError :: Python couldn't read the line — grammar problem, something missing (often a colon or parenthesis)
+IndentationError :: Python doesn't know that word — usually a typo in a name",,
+cs0,3,308,w308,part2,11,p,"A classmate's screen shows `NameError: name 'onstep' is not defined`. Without seeing their code, what is your best guess about the bug?",n=2;q,
+cs0,3,308,w308,part2,12,p,FIND THE ERROR (one last rep): `if lives == 0`  Fix:,n=1;q,
+cs0,3,308,w308,part2,13,p,In your own words: what does if / else let a program do that a straight list of instructions cannot?,n=2;q,
+cs0,3,309,w309,meta,0,topic,Reading a Game (3.5),,
+cs0,3,309,w309,meta,1,ican,I can name the three error types and what they mean,,
+cs0,3,309,w309,meta,2,ican,I can say what a Boolean is,,
+cs0,3,309,w309,meta,3,reflect,The big-ideas page was,,
+cs0,3,309,w309,meta,4,checkin,Check-in: today I want to leave class having,,
+cs0,3,309,w309,part1,5,note,Today's project is a real game — this page is practice reading one.,,
+cs0,3,309,w309,part1,6,p,"READ THIS WHOLE PROGRAM, then answer below:",n=0;q,
+cs0,3,309,w309,part1,7,code,"hero = Rect(190, 340, 20, 40, fill='brown')
+rock = Circle(400, 360, 15, fill='gray')
+def onStep():
+    rock.centerX -= 8
+    if rock.centerX < 0:
+        rock.centerX = 400
+    if hero.hitsShape(rock):
+        app.background = 'red'
+def onKeyPress(key):
+    if key == 'space':
+        hero.centerY = 260",,
+cs0,3,309,w309,part1,8,p,Which way does the rock move? ____   What happens when it leaves the left edge? ____,n=0;q,
+cs0,3,309,w309,part1,9,p,"What does pressing space do — and what is that for, in game terms?",n=2;q,
+cs0,3,309,w309,part2,10,p,TRACE — rock.centerX starts at 400. After 3 steps it is at ____. About how many steps until it reaches the hero near x = 200? ____,n=0;q,
+cs0,3,309,w309,part2,11,p,"FIND THE ERROR — a student copied the program but wrote `if hero.hitsShape(rock)` — what happens when they run it, and which error type appears?",n=2;q,
+cs0,3,309,w309,part2,12,p,CHANGE IT — write the one line you'd edit to make the game HARDER:,n=1;q,
+cs0,3,309,w309,part2,13,p,"The jump never comes back down — the hero stays at 260 forever. In words, what rule would fix that?",n=2;q,
+cs0,3,310,w310,meta,0,topic,Unit 3 Finisher (3.5),,
+cs0,3,310,w310,meta,1,ican,I can read a whole game and explain its rules,,
+cs0,3,310,w310,meta,2,ican,I can make a game easier or harder with one line,,
+cs0,3,310,w310,meta,3,reflect,The project is going,,
+cs0,3,310,w310,meta,4,checkin,Check-in: one word for how Unit 3 went:,,
+cs0,3,310,w310,part1,5,label,Speed round — all of Unit 3,,
+cs0,3,310,w310,part1,6,p,True or False for `x = 150`:  `x != 150` → ____   `x >= 150` → ____,n=0;q,
+cs0,3,310,w310,part1,7,p,FIND THE ERROR: `if key == space:`  Fix:,n=1;q,
+cs0,3,310,w310,part1,8,p,"One line, inside onStep, that wraps `bird` back to x = 0 when it passes 400:",n=1;q,
+cs0,3,310,w310,part1,9,p,READ THE ERROR: `SyntaxError: invalid syntax` pointing at `else` — best guess at the bug:,n=1;q,
+cs0,3,310,w310,part2,10,p,MATCH — draw a line from each term to its meaning:,n=0;q,
+cs0,3,310,w310,part2,11,match,"if :: runs when the if's condition was False
+else :: asks whether two things are equal
+onKeyPress :: ""is this point inside me?""
+hits :: chooses a path when a condition is True
+hitsShape :: ""am I touching that shape?""
+== :: runs once for every key tap",,
+cs0,3,310,w310,part2,12,p,"Unit 3 is nearly done. Three game rules I can build now (""when ____, then ____""):",n=0;q,
+cs0,3,310,w310,part2,13,lines,,n=3,
