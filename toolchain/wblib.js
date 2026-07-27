@@ -245,7 +245,156 @@
     return p;
   }
 
+  /* ------------------------------------------------------------------ *
+   * Robot grid figures (AP CSP robot/maze questions) — a discrete RxC   *
+   * cell grid instead of the numeric coordinate plane. A spec whose      *
+   * first token is `robot` is a robot grid; figureSVG/drawFigure below   *
+   * dispatch to robotSVG/drawRobot for it. Mirrors parse_robot/          *
+   * render_robot in figrender.py exactly.                                *
+   *   robot RxC | wall r,c | start r,c,dir | goal r,c | labels=off       *
+   * dir = up|down|left|right. `goal` is a plain target square — a        *
+   * candidate final position/heading reuses `start` in a choice's own    *
+   * grid spec, not `goal`.                                               *
+   * ------------------------------------------------------------------ */
+  var ROBOT_DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  function isRobotSpec(spec) { return /^\s*robot\b/i.test(String(spec || "")); }
+  function parseRobot(spec) {
+    var out = { rows: 8, cols: 8, labels: true, walls: [], start: null, goal: null };
+    String(spec || "").split(";").forEach(function (raw) {
+      var part = raw.trim(); if (!part) return;
+      if (/^labels\s*=\s*off$/i.test(part)) { out.labels = false; return; }
+      var toks = part.split(/\s+/);
+      var kw = toks.shift().toLowerCase();
+      var args = toks.join(" ").split(",").map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
+      if (kw === "robot") {
+        var m = args[0] && /^(\d+)x(\d+)$/i.exec(args[0]);
+        if (m) { out.rows = +m[1]; out.cols = +m[2]; }
+      } else if (kw === "wall" && args.length >= 2) {
+        out.walls.push([+args[0], +args[1]]);
+      } else if (kw === "start" && args.length >= 3) {
+        out.start = { r: +args[0], c: +args[1], dir: args[2].toLowerCase() };
+      } else if (kw === "goal" && args.length >= 2) {
+        out.goal = { r: +args[0], c: +args[1] };
+      }
+    });
+    return out;
+  }
+  function robotTriangle(cx, cy, dir, s) {
+    var v = ROBOT_DIR[dir] || ROBOT_DIR.up, dx = v[0], dy = v[1], px = -dy, py = dx;
+    var apex = [cx + dx * s, cy + dy * s];
+    var base = [cx - dx * s * 0.6, cy - dy * s * 0.6];
+    return [apex, [base[0] + px * s * 0.7, base[1] + py * s * 0.7], [base[0] - px * s * 0.7, base[1] - py * s * 0.7]];
+  }
+  function robotSVG(spec) {
+    var g = parseRobot(spec), C = 400, rows = g.rows, cols = g.cols;
+    var m = g.labels ? C * 0.14 : 0, cell = (C - m) / Math.max(rows, cols);
+    var gx0 = m, gy0 = m, gx1 = m + cols * cell, gy1 = m + rows * cell;
+    var s = '<svg viewBox="0 0 ' + C + ' ' + C + '" xmlns="http://www.w3.org/2000/svg" width="100%" preserveAspectRatio="xMidYMid meet">';
+    s += '<rect x="0" y="0" width="' + C + '" height="' + C + '" fill="#ffffff"/>';
+    g.walls.forEach(function (w) {
+      s += '<rect x="' + (m + (w[1] - 1) * cell) + '" y="' + (m + (w[0] - 1) * cell) + '" width="' + cell + '" height="' + cell + '" fill="#000"/>';
+    });
+    if (g.goal) {
+      var pad = cell * 0.18;
+      s += '<rect x="' + (m + (g.goal.c - 1) * cell + pad) + '" y="' + (m + (g.goal.r - 1) * cell + pad) +
+        '" width="' + (cell - 2 * pad) + '" height="' + (cell - 2 * pad) + '" fill="#b3b3b3"/>';
+    }
+    for (var r = 0; r <= rows; r++) { var y = gy0 + r * cell; s += '<line x1="' + gx0 + '" y1="' + y + '" x2="' + gx1 + '" y2="' + y + '" stroke="#a3a3a3" stroke-width="1"/>'; }
+    for (var c = 0; c <= cols; c++) { var x = gx0 + c * cell; s += '<line x1="' + x + '" y1="' + gy0 + '" x2="' + x + '" y2="' + gy1 + '" stroke="#a3a3a3" stroke-width="1"/>'; }
+    s += '<rect x="' + gx0 + '" y="' + gy0 + '" width="' + (gx1 - gx0) + '" height="' + (gy1 - gy0) + '" fill="none" stroke="#333" stroke-width="1.5"/>';
+    if (g.labels) {
+      var fs = Math.max(14, C * 0.05);
+      for (var cc = 1; cc <= cols; cc++) s += '<text x="' + (m + (cc - 0.5) * cell) + '" y="' + (m * 0.42) + '" font-size="' + fs + '" fill="#555" font-family="sans-serif" text-anchor="middle">c' + cc + '</text>';
+      for (var rr = 1; rr <= rows; rr++) s += '<text x="' + (m * 0.9) + '" y="' + (m + (rr - 0.5) * cell) + '" font-size="' + fs + '" fill="#555" font-family="sans-serif" text-anchor="end" dominant-baseline="middle">r' + rr + '</text>';
+    }
+    if (g.start) {
+      var cx = m + (g.start.c - 0.5) * cell, cy = m + (g.start.r - 0.5) * cell, ts = cell * 0.32;
+      var tp = robotTriangle(cx, cy, g.start.dir, ts).map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+      s += '<polygon points="' + tp + '" fill="#111" stroke="#000" stroke-width="1"/>';
+    }
+    return s + "</svg>";
+  }
+  function drawRobot(ctx, spec, px) {
+    var g = parseRobot(spec), C = 400, rows = g.rows, cols = g.cols;
+    var m = g.labels ? C * 0.14 : 0, cell = (C - m) / Math.max(rows, cols), k = px / C;
+    function X(c) { return (m + (c - 1) * cell) * k; }
+    function Y(r) { return (m + (r - 1) * cell) * k; }
+    var gx0 = m * k, gy0 = m * k, gx1 = (m + cols * cell) * k, gy1 = (m + rows * cell) * k;
+    ctx.save();
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, px, px);
+    g.walls.forEach(function (w) { ctx.fillStyle = "#000"; ctx.fillRect(X(w[1]), Y(w[0]), cell * k, cell * k); });
+    if (g.goal) {
+      var pad = cell * k * 0.18;
+      ctx.fillStyle = "#b3b3b3";
+      ctx.fillRect(X(g.goal.c) + pad, Y(g.goal.r) + pad, cell * k - 2 * pad, cell * k - 2 * pad);
+    }
+    ctx.strokeStyle = "#a3a3a3"; ctx.lineWidth = 1 * k;
+    for (var r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(gx0, gy0 + r * cell * k); ctx.lineTo(gx1, gy0 + r * cell * k); ctx.stroke(); }
+    for (var c = 0; c <= cols; c++) { ctx.beginPath(); ctx.moveTo(gx0 + c * cell * k, gy0); ctx.lineTo(gx0 + c * cell * k, gy1); ctx.stroke(); }
+    ctx.strokeStyle = "#333"; ctx.lineWidth = 1.5 * k; ctx.strokeRect(gx0 + 0.75, gy0 + 0.75, gx1 - gx0 - 1.5, gy1 - gy0 - 1.5);
+    if (g.labels) {
+      var fs = Math.max(14, C * 0.05) * k;
+      ctx.fillStyle = "#555"; ctx.font = fs + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      for (var cc = 1; cc <= cols; cc++) ctx.fillText("c" + cc, X(cc) + cell * k / 2, m * k * 0.42 + fs * 0.35);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (var rr = 1; rr <= rows; rr++) ctx.fillText("r" + rr, m * k * 0.9, Y(rr) + cell * k / 2);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    if (g.start) {
+      var cx = X(g.start.c) + cell * k / 2, cy = Y(g.start.r) + cell * k / 2, ts = cell * k * 0.32;
+      var tp = robotTriangle(cx, cy, g.start.dir, ts);
+      ctx.fillStyle = "#111"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1;
+      ctx.beginPath(); tp.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* `type=robot` item content DSL — the whole robot MC question (stem code
+   * + stem grid + prompt + lettered A/B/C/... choices) lives in one row's
+   * `content` cell:
+   *   code: ...              (multi-line, until the next header)
+   *   grid: <robot spec>     (optional stem grid)
+   *   ask: <prompt text>
+   *   A: <choice text>  |  A: grid: <robot spec>   (repeatable, any letter)
+   * No answer key field — those stay out of this public repo (see README).
+   * Shared by the HTML renderer here and wbdocx.js (via L.parseRobotItem). */
+  var ROBOT_HEADER = /^(code|grid|ask|[A-Za-z]):\s?(.*)$/;
+  function parseRobotItem(content) {
+    var text = String(content == null ? "" : content).replace(/\r\n/g, "\n");
+    var out = { code: "", grid: "", ask: "", choices: [] };
+    var cur = null, buf = [];
+    function flush() {
+      if (cur === "code") out.code = buf.join("\n").replace(/^\n+/, "").replace(/\s+$/, "");
+      else if (cur === "grid") out.grid = buf.join(" ").trim();
+      else if (cur === "ask") out.ask = buf.join(" ").trim();
+      else if (cur) {
+        var v = buf.join(" ").trim();
+        var m = /^grid:\s*(.*)$/i.exec(v);
+        out.choices.push(m ? { letter: cur.toUpperCase(), type: "grid", spec: m[1].trim() }
+                            : { letter: cur.toUpperCase(), type: "text", text: v });
+      }
+      buf = [];
+    }
+    text.split("\n").forEach(function (line) {
+      var m = ROBOT_HEADER.exec(line);
+      if (m) { flush(); cur = m[1]; buf = [m[2]]; } else if (cur) buf.push(line);
+    });
+    flush();
+    return out;
+  }
+  /* Every robot grid spec an item references — the stem plus any grid
+   * choices — so figureSpecs() below can find them for rasterization. */
+  function robotItemSpecs(content) {
+    var ri = parseRobotItem(content), out = [];
+    if (ri.grid) out.push(ri.grid);
+    ri.choices.forEach(function (c) { if (c.type === "grid") out.push(c.spec); });
+    return out;
+  }
+
   function figureSVG(spec) {
+    if (isRobotSpec(spec)) return robotSVG(spec);
     var f = parseFigure(spec), C = f.canvas, step = 50;
     var m = f.grid ? Math.round(C * 0.17) : 0; // margin reserved for axis numbers, outside the box
     var s = '<svg viewBox="' + (-m) + ' ' + (-m) + ' ' + (C + m) + ' ' + (C + m) + '" xmlns="http://www.w3.org/2000/svg" width="100%" preserveAspectRatio="xMidYMid meet">';
@@ -281,6 +430,7 @@
 
   // Draw the same figure onto a 2D canvas context scaled to `px` (browser + node-canvas)
   function drawFigure(ctx, spec, px) {
+    if (isRobotSpec(spec)) { drawRobot(ctx, spec, px); return; }
     var f = parseFigure(spec), C = f.canvas, step = 50;
     var m = f.grid ? C * 0.17 : 0; // margin reserved for axis numbers, in canvas units
     var k = px / (C + m), ox = m * k, oy = m * k;
@@ -320,10 +470,16 @@
     ctx.restore();
   }
 
-  /* collect every distinct figure spec used, for pre-rasterization */
+  /* collect every distinct figure spec used, for pre-rasterization —
+   * including robot sub-grids, which live inside a type=robot row's
+   * `content` DSL rather than its `figure` column. */
   function figureSpecs(rows) {
     var seen = {}, list = [];
-    rows.forEach(function (r) { if (r.figure && !seen[r.figure]) { seen[r.figure] = 1; list.push(r.figure); } });
+    function add(s) { if (s && !seen[s]) { seen[s] = 1; list.push(s); } }
+    rows.forEach(function (r) {
+      add(r.figure);
+      if (r.type === "robot") robotItemSpecs(r.content).forEach(add);
+    });
     return list;
   }
 
@@ -392,6 +548,23 @@
           '<td class="mmeaning">' + mdInline(pr[1]) + "</td></tr>";
       });
       return mout + "</table>";
+    }
+    if (t === "robot") {
+      var ri = parseRobotItem(it.content), rw = hintW(it.hint, 200), rout = "";
+      var stem = "";
+      if (ri.code) stem += '<pre class="code">' + esc(ri.code) + "</pre>";
+      if (ri.grid) stem += '<div class="fig" style="max-width:' + rw + 'px">' + robotSVG(ri.grid) + "</div>";
+      if (stem) rout += '<div class="rstem">' + stem + "</div>";
+      if (ri.ask) rout += '<div class="rask">' + mdInline(ri.ask) + "</div>";
+      if (ri.choices.length) {
+        rout += '<div class="rchoices">' + ri.choices.map(function (ch) {
+          var body = ch.type === "grid"
+            ? '<div class="fig" style="max-width:150px">' + robotSVG(ch.spec) + "</div>"
+            : '<span class="rtext">' + mdInline(ch.text) + "</span>";
+          return '<div class="rchoice"><span class="rlet">' + esc(ch.letter) + ".</span>" + body + "</div>";
+        }).join("") + "</div>";
+      }
+      return '<div class="robotq">' + rout + "</div>";
     }
     if (t === "label") return '<div class="ilabel">' + mdInline(it.content) + "</div>";
     if (t === "lines") return lines(hintN(it.hint, 3));
@@ -568,6 +741,14 @@
 ".ic{background:var(--shade);font-family:Consolas,monospace;font-size:0.92em;padding:0 3px}",
 ".fig{max-width:var(--fig-max);margin:8px 0}.fig svg{display:block;width:100%;height:auto}",
 ".figcols{display:flex;gap:8px}.figcols .fig{margin:8px 0;flex:0 0 auto}",
+".robotq{margin:8px 0}",
+".rstem{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}",
+".rstem .code{flex:1 1 220px;margin:0}.rstem .fig{flex:0 0 auto;margin:0}",
+".rask{font-weight:700;margin:8px 0 6px}",
+".rchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:6px 0}",
+".rchoice{display:flex;gap:6px;align-items:flex-start}",
+".rchoice .rlet{font-weight:800;color:var(--accent);flex:0 0 auto}",
+".rchoice .fig{margin:0}",
 ".cover h1{font-size:34pt;margin:.2in 0 0}.covertag{color:var(--accent);font-weight:800;letter-spacing:.12em}",
 ".coversub{color:#555;margin-bottom:.25in}",
 ".coverbox{border:1px solid var(--rule);padding:10px 14px;margin:12px 0}.cbh{font-weight:800;margin-bottom:4px}",
@@ -587,7 +768,9 @@
     warmupHTML: warmupHTML, unitHTML: unitHTML, scopeHTML: scopeHTML,
     warmupCardsHTML: warmupCardsHTML, unitCoverHTML: unitCoverHTML, styleCSS: styleCSS,
     hintN: hintN, hintW: hintW, hintH: hintH, hintNoHead: hintNoHead, hintCols: hintCols,
-    tableRows: tableRows, matchPairs: matchPairs, itemHTML: itemHTML, itemsHTML: itemsHTML
+    tableRows: tableRows, matchPairs: matchPairs, itemHTML: itemHTML, itemsHTML: itemsHTML,
+    parseRobot: parseRobot, robotSVG: robotSVG, drawRobot: drawRobot,
+    parseRobotItem: parseRobotItem, isRobotSpec: isRobotSpec
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof window !== "undefined") window.L = API;

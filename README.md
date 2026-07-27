@@ -71,8 +71,9 @@ pages unless you want minima's header landing in the middle of a printed workboo
   `figure`, `label`, `lines`, `note` (bordered callout box), `error` (a Python
   error message, shown shaded and monospace with an automatic "Python says:"
   label), `table` (a bordered trace/data table), `match` (a two-column
-  matching exercise). An unrecognised `type` value falls back to a plain
-  prompt rather than throwing.
+  matching exercise), `robot` (an AP CSP robot-grid multiple-choice question).
+  An unrecognised `type` value falls back to a plain prompt rather than
+  throwing.
 - **hint** — `n=N` writing lines for a prompt or vocab term; `w=NNN` display width
   for a figure; `h=NN` cell height in px for a table; `head=0` on a table to
   treat every row as data (no header row); `cols=N` on a figure to sit it
@@ -115,6 +116,34 @@ Common `type`/`hint` combinations, since the two columns interact:
   stable across renders. Both sides support the same inline markdown as `p`.
 - **Vocabulary term** — `type=vocab`, meaningful only in the `vocab`
   section: bold term, then `hint=n=N` writing lines (default 2).
+- **AP CSP robot-grid question** — `type=robot`. A whole multiple-choice
+  question — stem code, stem grid, prompt, and lettered A/B/C/… choices —
+  lives in one row's `content` cell as a small line-oriented DSL (see
+  Multi-line content below for the embedded-newline cell this needs):
+
+  ```
+  code:
+  REPEAT 3 TIMES {
+    MOVE_FORWARD()
+    ROTATE_LEFT()
+  }
+  grid: robot 8x8; wall 4,4; start 5,4,up
+  ask: Which grid shows the robot's final position and direction?
+  A: grid: robot 8x8; start 2,4,up
+  B: The robot moves off the top edge and stops.
+  C: grid: robot 8x8; start 2,4,down
+  D: The robot ends facing left in the same cell.
+  ```
+
+  `code:` and `grid:` are both optional (a question can be code-only,
+  grid-only, or both); `ask:` is the prompt. Each lettered line is one
+  choice — a `grid: <spec>` value renders as a mini grid, anything else
+  renders as inline-markdown text (backticks for a short code snippet
+  work well for "which code segment" choices). `grid:` specs are the
+  `robot ...` figure grammar below the Figure specs section. `hint` still
+  carries `w=NNN` (the stem grid's display width, default 200) and the
+  usual `q` token; `robot` rows ignore `n=`. No answer-key field — keep
+  answer keys out of this repo (see "Using your own spreadsheet" below).
 - **Anything else** — an unrecognised `type` renders exactly like `p`
   (markdown-enabled text plus `hint`-controlled writing lines), so a typo in
   this column degrades gracefully instead of breaking the page.
@@ -223,6 +252,27 @@ carry the same `cols=N` sit side by side instead of stacking — a flex row in
 the HTML/preview, a single borderless N-column table in both Word builders. A
 figure with no `cols` hint (or a run of only one) renders full width as
 before.
+
+### Robot grid specs
+
+A spec whose first token is `robot` is a *robot grid* instead of the numeric
+coordinate plane above — a discrete row/column cell grid for AP CSP
+robot/maze questions (`type=robot`, see Type recipes). Same three-renderer
+setup as regular figures (SVG/Pillow/canvas), just a different grammar:
+
+```
+robot RxC                 rows x cols cell grid (default 8x8 if bare `robot`)
+wall  r,c                 shade cell (r,c) solid black — a wall/obstacle (repeatable)
+start r,c,dir             filled triangle robot marker; dir = up|down|left|right
+goal  r,c                 gray target square (no dir — see below)
+labels=off                hide the r1..rR / c1..cC edge labels
+```
+
+Rows and columns are 1-indexed, row 1 at the top, column 1 at the left —
+`up` means toward row 1, matching the "y counts down" convention above.
+`goal` is a plain target square for "which code reaches the goal" questions;
+a *candidate* final position/heading (in an answer choice) reuses `start` in
+that choice's own grid spec, not `goal`.
 
 ## Using your own spreadsheet
 

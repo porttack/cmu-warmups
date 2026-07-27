@@ -951,3 +951,211 @@ hitsShape :: ""am I touching that shape?""
 == :: runs once for every key tap",,
 cs0,3,310,w310,part2,12,p,"Unit 3 is nearly done. Three game rules I can build now (""when ____, then ____""):",n=0;q,
 cs0,3,310,w310,part2,13,lines,,n=3,
+csp,1,1,w1,meta,0,topic,Robots: moving and rotating,,
+csp,1,1,w1,meta,1,ican,I can trace MOVE_FORWARD() and ROTATE_LEFT()/ROTATE_RIGHT().,,
+csp,1,1,w1,meta,2,ican,"I can find a robot's ending row, column, and direction.",,
+csp,1,1,w1,vocab,3,vocab,MOVE_FORWARD(),n=2;q,
+csp,1,1,w1,vocab,4,vocab,ROTATE_LEFT() / ROTATE_RIGHT(),n=2;q,
+csp,1,1,w1,vocab,5,vocab,heading (facing direction),n=2;q,
+csp,1,1,w1,vocab,6,vocab,"row, column",n=2;q,
+csp,1,1,w1,part1,7,robot,"code:
+MOVE_FORWARD()
+MOVE_FORWARD()
+ROTATE_RIGHT()
+MOVE_FORWARD()
+grid: robot 8x8; start 5,2,right
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 6,4,down
+B: grid: robot 8x8; start 4,4,up
+C: grid: robot 8x8; start 6,3,down
+D: grid: robot 8x8; start 5,4,down",q,
+csp,1,1,w1,part1,8,robot,"code:
+ROTATE_LEFT()
+MOVE_FORWARD()
+MOVE_FORWARD()
+ROTATE_LEFT()
+MOVE_FORWARD()
+grid: robot 8x8; start 2,6,down
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 1,8,up
+B: grid: robot 8x8; start 1,4,up
+C: grid: robot 8x8; start 2,8,up
+D: grid: robot 8x8; start 1,7,up",q,
+csp,1,1,w1,part2,9,robot,"code:
+MOVE_FORWARD()
+MOVE_FORWARD()
+MOVE_FORWARD()
+ROTATE_RIGHT()
+MOVE_FORWARD()
+MOVE_FORWARD()
+grid: robot 8x8; start 7,1,up
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 4,3,right
+B: grid: robot 8x8; start 4,3,up
+C: grid: robot 8x8; start 5,3,right
+D: grid: robot 8x8; start 4,2,right",q,
+csp,1,2,w2,meta,0,topic,Repeat loops,,
+csp,1,2,w2,meta,1,ican,I can trace a REPEAT n TIMES loop.,,
+csp,1,2,w2,meta,2,ican,I can count how many times a loop body runs.,,
+csp,1,2,w2,vocab,3,vocab,REPEAT n TIMES { },n=2;q,
+csp,1,2,w2,vocab,4,vocab,loop body,n=2;q,
+csp,1,2,w2,vocab,5,vocab,iteration,n=2;q,
+csp,1,2,w2,vocab,6,vocab,nested block,n=2;q,
+csp,1,2,w2,part1,7,robot,"code:
+REPEAT 3 TIMES {
+  MOVE_FORWARD()
+}
+ROTATE_LEFT()
+MOVE_FORWARD()
+grid: robot 8x8; start 4,4,right
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 3,7,up
+B: grid: robot 8x8; start 4,7,up
+C: grid: robot 8x8; start 3,7,left
+D: grid: robot 8x8; start 3,8,up",q,
+csp,1,2,w2,part1,8,robot,"code:
+REPEAT 2 TIMES {
+  MOVE_FORWARD()
+  ROTATE_RIGHT()
+}
+grid: robot 8x8; start 6,3,down
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 7,2,up
+B: grid: robot 8x8; start 7,3,left
+C: grid: robot 8x8; start 8,3,down
+D: grid: robot 8x8; start 7,2,left",q,
+csp,1,2,w2,part2,9,robot,"code:
+REPEAT 5 TIMES {
+  if( CAN_MOVE(forward) )
+  {
+    MOVE_FORWARD()
+  }
+}
+grid: robot 8x8; wall 1,4; start 1,1,right
+ask: What happens when this code runs?
+A: The robot moves three times, then stops for the remaining iterations because a wall blocks it.
+B: The robot moves five times, passing straight through the wall.
+C: The program crashes with an error because CAN_MOVE cannot detect walls.
+D: The robot moves once, then rotates to go around the wall.",q,
+csp,1,3,w3,meta,0,topic,Conditionals: CAN_MOVE and IF/ELSE,,
+csp,1,3,w3,meta,1,ican,I can read an IF/ELSE branch in robot pseudocode.,,
+csp,1,3,w3,meta,2,ican,I can use CAN_MOVE(direction) to decide the robot's next move.,,
+csp,1,3,w3,vocab,3,vocab,CAN_MOVE(direction),n=2;q,
+csp,1,3,w3,vocab,4,vocab,IF / ELSE,n=2;q,
+csp,1,3,w3,vocab,5,vocab,condition,n=2;q,
+csp,1,3,w3,vocab,6,vocab,boolean (True / False),n=2;q,
+csp,1,3,w3,part1,7,robot,"grid: robot 8x8; start 3,1,right; goal 3,4
+ask: Which code moves the robot to the gray square?
+A: `MOVE_FORWARD()` written three times in a row
+B: `REPEAT 2 TIMES { MOVE_FORWARD() }`
+C: `ROTATE_RIGHT()` then `MOVE_FORWARD()` three times
+D: `MOVE_FORWARD()` written four times in a row",q,
+csp,1,3,w3,part1,8,robot,"code:
+REPEAT 4 TIMES {
+  if( CAN_MOVE(forward) )
+  {
+    MOVE_FORWARD()
+  }
+  else
+  {
+    ROTATE_LEFT()
+  }
+}
+grid: robot 8x8; wall 7,5; start 5,5,down
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 6,7,right
+B: grid: robot 8x8; start 6,5,right
+C: grid: robot 8x8; start 6,8,right
+D: grid: robot 8x8; start 6,3,left",q,
+csp,1,3,w3,part2,9,robot,"code:
+if( CAN_MOVE(forward) )
+{
+  MOVE_FORWARD()
+  MOVE_FORWARD()
+}
+else
+{
+  ROTATE_RIGHT()
+}
+grid: robot 8x8; wall 2,6; start 2,2,right
+ask: Trace the code. Which grid shows the robot's final row, column, and direction?
+A: grid: robot 8x8; start 2,4,right
+B: grid: robot 8x8; start 2,3,right
+C: grid: robot 8x8; start 2,2,down
+D: grid: robot 8x8; start 2,5,right",q,
+csp,1,4,w4,meta,0,topic,Tracing to the result,,
+csp,1,4,w4,meta,1,ican,I can predict the outcome of robot code without drawing every step.,,
+csp,1,4,w4,meta,2,ican,I can describe a robot's path in words.,,
+csp,1,4,w4,vocab,3,vocab,trace,n=2;q,
+csp,1,4,w4,vocab,4,vocab,final state,n=2;q,
+csp,1,4,w4,vocab,5,vocab,off the grid / boundary,n=2;q,
+csp,1,4,w4,vocab,6,vocab,infinite loop,n=2;q,
+csp,1,4,w4,part1,7,robot,"code:
+REPEAT 4 TIMES {
+  MOVE_FORWARD()
+}
+grid: robot 8x8; start 4,4,up
+ask: What happens when this code runs?
+A: The robot moves up three times, then the fourth MOVE_FORWARD() tries to move it off the top edge of the grid.
+B: The robot moves up all four times and ends at row 0.
+C: The robot moves up twice and then stops because the loop only runs twice.
+D: The robot moves down instead of up because REPEAT reverses direction.",q,
+csp,1,4,w4,part1,8,robot,"code:
+REPEAT 3 TIMES {
+  MOVE_FORWARD()
+  ROTATE_LEFT()
+}
+grid: robot 8x8; start 6,2,right
+ask: What happens when this code runs?
+A: The robot ends up exactly one row above its starting cell, in the same column, facing down.
+B: The robot ends up back at its exact starting cell and direction, since REPEAT always returns the robot to where it began.
+C: The robot ends up two columns to the right of its starting cell, facing right.
+D: The robot leaves the grid on the third move because it never checks CAN_MOVE.",q,
+csp,1,4,w4,part2,9,robot,"code:
+ROTATE_LEFT()
+MOVE_FORWARD()
+MOVE_FORWARD()
+grid: robot 8x8; start 1,1,down
+ask: What happens when this code runs?
+A: The robot turns to face right, then moves two cells east to end at row 1, column 3.
+B: The robot moves down twice first, then turns right.
+C: The robot turns to face up, then moves two cells and falls off the top of the grid.
+D: The robot stays in the same cell the whole time because ROTATE_LEFT() does not change which way MOVE_FORWARD() goes.",q,
+csp,1,5,w5,meta,0,topic,Debugging robot code,,
+csp,1,5,w5,meta,1,ican,I can find the bug in a short piece of robot code.,,
+csp,1,5,w5,meta,2,ican,I can explain why buggy code doesn't reach its goal.,,
+csp,1,5,w5,vocab,3,vocab,bug,n=2;q,
+csp,1,5,w5,vocab,4,vocab,logic error,n=2;q,
+csp,1,5,w5,vocab,5,vocab,off-by-one,n=2;q,
+csp,1,5,w5,vocab,6,vocab,boundary check,n=2;q,
+csp,1,5,w5,part1,7,robot,"code:
+REPEAT 2 TIMES {
+  MOVE_FORWARD()
+}
+grid: robot 8x8; start 4,1,right; goal 4,4
+ask: This code was supposed to move the robot to the gray square, but it stops one cell short. What is the bug?
+A: The REPEAT loop only runs 2 times, but reaching the gray square needs 3 moves.
+B: MOVE_FORWARD() is spelled wrong, so the robot never moves at all.
+C: The robot is facing the wrong direction, so it moves away from the gray square.
+D: CAN_MOVE(forward) is missing, so the loop never starts.",q,
+csp,1,5,w5,part1,8,robot,"code:
+ROTATE_LEFT()
+MOVE_FORWARD()
+MOVE_FORWARD()
+MOVE_FORWARD()
+grid: robot 8x8; start 3,3,up; goal 3,6
+ask: This code was supposed to move the robot to the gray square, three cells to the east. What is the bug?
+A: ROTATE_LEFT() turns the robot to face left (west) instead of right (east), so it moves the wrong way.
+B: The REPEAT count is one too many, so the robot overshoots the gray square.
+C: MOVE_FORWARD() is called before the ROTATE, so the turn never happens.
+D: The gray square is not actually reachable from any starting direction.",q,
+csp,1,5,w5,part2,9,robot,"code:
+REPEAT 4 TIMES {
+  MOVE_FORWARD()
+}
+grid: robot 8x8; wall 5,6; start 5,5,right
+ask: This code doesn't use CAN_MOVE() before moving, and a wall sits directly in front of the robot. What is the bug, and what should be added?
+A: MOVE_FORWARD() is called with no check first — the code should test CAN_MOVE(forward) before each move so the robot doesn't try to move into the wall.
+B: The wall should be removed instead of changing the code.
+C: ROTATE_LEFT() is missing before the loop, so the robot faces the wrong way.
+D: REPEAT should be REPEAT_UNTIL(CAN_MOVE(forward)) so the robot waits for the wall to disappear.",q,

@@ -223,6 +223,35 @@
     return borderlessTable(rows);
   }
 
+  /* One A/B/C/... choice: a bold letter above either a mini stem-grid image
+   * or inline-markdown text, in one table cell (see robotBlock). */
+  function choiceCell(choice, figMap) {
+    var kids = [para([run(choice.letter + ".", { bold: true, color: THEME.accent, size: THEME.base })], { after: 40 })];
+    kids.push(choice.type === "grid" ? figurePara(choice.spec, 150, figMap) : para(mdRuns(choice.text, { size: THEME.base })));
+    return cell(kids, { wpct: 50 });
+  }
+
+  /* type=robot — a whole AP CSP robot MC question (stem code + stem grid +
+   * prompt + lettered choices) parsed from one row's `content` DSL via
+   * L.parseRobotItem (shared with wblib.js's HTML renderer). Choices lay
+   * out 2 per row in a borderless table, whether grid or text. */
+  function robotBlock(it, figMap) {
+    var ri = L.parseRobotItem(it.content), out = [];
+    if (ri.code) out.push(codeBox(ri.code));
+    if (ri.grid) out.push(figurePara(ri.grid, hintW(it.hint, 200), figMap));
+    if (ri.ask) out.push(para(mdRuns(ri.ask, { bold: true, size: THEME.base }), { before: 80, after: 40 }));
+    if (ri.choices.length) {
+      var rows = [];
+      for (var i = 0; i < ri.choices.length; i += 2) {
+        var pair = ri.choices.slice(i, i + 2).map(function (c) { return choiceCell(c, figMap); });
+        if (pair.length < 2) pair.push(cell([para([])], { wpct: 50 }));
+        rows.push(new Row({ children: pair }));
+      }
+      out.push(borderlessTable(rows));
+    }
+    return out;
+  }
+
   function itemParas(it, figMap) {
     var t = it.type;
     if (t === "figure") return [figurePara(it.figure || "grid", hintW(it.hint, 230), figMap)];
@@ -231,6 +260,7 @@
     if (t === "note") return [noteBox(it.content)];
     if (t === "table") return [tableBlock(it)];
     if (t === "match") return [matchBlock(it)];
+    if (t === "robot") return robotBlock(it, figMap);
     if (t === "label") return [para(mdRuns(it.content, { bold: true, size: THEME.base }), { before: 120, after: 40 })];
     if (t === "lines") return writingLines(hintN(it.hint, 3));
     if (t === "vocab") return [para(mdRuns(it.content, { bold: true, size: THEME.base }), { before: 80, after: 40 })]

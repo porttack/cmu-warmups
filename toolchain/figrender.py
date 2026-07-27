@@ -12,8 +12,20 @@ and browser-canvas outputs match. Spec grammar (shapes separated by ';'):
     dot    x,y
     text   x,y,LABEL          LABEL uses _ for spaces; small bold sans face
     canvas=NNN   grid=off     options, anywhere in the spec
+
+A spec whose first token is `robot` is a *robot grid* instead — a discrete
+RxC cell grid for AP CSP robot/maze questions (see parse_robot below), mirrored
+in wblib.js's parseRobot/robotSVG/drawRobot and in the `type=robot` MC item
+renderer (parseRobotItem, shared by wblib.js and generate.py).
+
+    robot RxC                 rows x cols cell grid (default 8x8)
+    wall  r,c                 shade cell (r,c) solid black (repeatable)
+    start r,c,dir              filled triangle robot marker; dir = up|down|left|right
+    goal  r,c                 gray target square (no dir — candidates reuse `start`)
+    labels=off                hide the r1..rR / c1..cC edge labels
 """
 import math
+import re
 from PIL import Image, ImageDraw, ImageFont
 
 GRAYNAME = {
@@ -83,6 +95,94 @@ def parse_figure(spec):
     return out
 
 
+DIRVEC = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
+
+
+def is_robot_spec(spec):
+    return bool(re.match(r"^\s*robot\b", str(spec or ""), re.I))
+
+
+def parse_robot(spec):
+    out = {"rows": 8, "cols": 8, "labels": True, "walls": [], "start": None, "goal": None}
+    for raw in str(spec or "").split(";"):
+        part = raw.strip()
+        if not part:
+            continue
+        if re.match(r"^labels\s*=\s*off$", part, re.I):
+            out["labels"] = False
+            continue
+        toks = part.split(None, 1)
+        kw = toks[0].lower()
+        args = [a.strip() for a in (toks[1].split(",") if len(toks) > 1 else []) if a.strip() != ""]
+        if kw == "robot":
+            m = re.match(r"(\d+)x(\d+)", args[0]) if args else None
+            if m:
+                out["rows"], out["cols"] = int(m.group(1)), int(m.group(2))
+        elif kw == "wall" and len(args) >= 2:
+            out["walls"].append((int(args[0]), int(args[1])))
+        elif kw == "start" and len(args) >= 3:
+            out["start"] = (int(args[0]), int(args[1]), args[2].strip().lower())
+        elif kw == "goal" and len(args) >= 2:
+            out["goal"] = (int(args[0]), int(args[1]))
+    return out
+
+
+def render_robot(spec, px=1500):
+    """Render a `robot ...` grid spec (see module docstring) to a PIL Image."""
+    g = parse_robot(spec)
+    rows, cols = g["rows"], g["cols"]
+    C = 400.0
+    m = C * 0.14 if g["labels"] else 0
+    cell = (C - m) / max(rows, cols)
+    k = px / C
+
+    def X(c):
+        return (m + (c - 1) * cell) * k
+
+    def Y(r):
+        return (m + (r - 1) * cell) * k
+
+    img = Image.new("RGB", (px, px), "white")
+    d = ImageDraw.Draw(img)
+    gx0, gy0 = X(1), Y(1)
+    gx1, gy1 = m * k + cols * cell * k, m * k + rows * cell * k
+    for r in range(rows + 1):
+        y = gy0 + r * cell * k
+        d.line([(gx0, y), (gx1, y)], fill=(163, 163, 163), width=max(1, int(1 * k)))
+    for c in range(cols + 1):
+        x = gx0 + c * cell * k
+        d.line([(x, gy0), (x, gy1)], fill=(163, 163, 163), width=max(1, int(1 * k)))
+    for (r, c) in g["walls"]:
+        d.rectangle([X(c), Y(r), X(c) + cell * k, Y(r) + cell * k], fill=(0, 0, 0))
+    if g["goal"]:
+        gr, gc = g["goal"]
+        pad = cell * k * 0.18
+        d.rectangle([X(gc) + pad, Y(gr) + pad, X(gc) + cell * k - pad, Y(gr) + cell * k - pad], fill=(179, 179, 179))
+    d.rectangle([gx0, gy0, gx1 - 1, gy1 - 1], outline=(51, 51, 51), width=max(1, int(1.5 * k)))
+    if g["labels"]:
+        fnt = _font(int(max(14, C * 0.05) * k))
+        for c in range(1, cols + 1):
+            lbl = "c%d" % c
+            tw = d.textlength(lbl, font=fnt)
+            d.text((X(c) + cell * k / 2 - tw / 2, (m * 0.28) * k), lbl, fill=(85, 85, 85), font=fnt)
+        for r in range(1, rows + 1):
+            lbl = "r%d" % r
+            tw = d.textlength(lbl, font=fnt)
+            d.text((m * k - tw - 4, Y(r) + cell * k / 2 - fnt.size / 2), lbl, fill=(85, 85, 85), font=fnt)
+    if g["start"]:
+        sr, sc, sdir = g["start"]
+        dx, dy = DIRVEC.get(sdir, (0, -1))
+        cx, cy = X(sc) + cell * k / 2, Y(sr) + cell * k / 2
+        s = cell * k * 0.32
+        px_, py_ = -dy, dx
+        apex = (cx + dx * s, cy + dy * s)
+        base = (cx - dx * s * 0.6, cy - dy * s * 0.6)
+        a = (base[0] + px_ * s * 0.7, base[1] + py_ * s * 0.7)
+        b = (base[0] - px_ * s * 0.7, base[1] - py_ * s * 0.7)
+        d.polygon([apex, a, b], fill=(17, 17, 17), outline=(0, 0, 0))
+    return img
+
+
 def _star_points(cx, cy, r, pts):
     inner = r * 0.42
     p = []
@@ -113,6 +213,8 @@ def _font_bold(size):
 
 def render(spec, px=1500):
     """Return a PIL Image of the spec at `px` square (high-res)."""
+    if is_robot_spec(spec):
+        return render_robot(spec, px)
     f = parse_figure(spec)
     C = f["canvas"]
     m = C * 0.1 if f["grid"] else 0  # margin reserved for axis numbers, in canvas units

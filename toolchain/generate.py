@@ -349,6 +349,90 @@ def match_box(doc, it):
         _md_run(mp, meaning, size=THEME["base_pt"])
 
 
+ROBOT_HEADER = re.compile(r"^(code|grid|ask|[A-Za-z]):\s?(.*)$")
+
+
+def parse_robot_item(content):
+    """Parse a type=robot row's `content` DSL — the whole AP CSP robot MC
+    question (stem code + stem grid + prompt + lettered A/B/C/... choices):
+        code: ...              (multi-line, until the next header)
+        grid: <robot spec>     (optional stem grid)
+        ask: <prompt text>
+        A: <choice text>  |  A: grid: <robot spec>   (repeatable, any letter)
+    Mirrors parseRobotItem() in wblib.js exactly. No answer-key field —
+    those stay out of this public repo (see README)."""
+    text = "" if content is None else str(content).replace("\r\n", "\n")
+    out = {"code": "", "grid": "", "ask": "", "choices": []}
+    cur, buf = None, []
+
+    def flush():
+        if cur == "code":
+            out["code"] = re.sub(r"\s+$", "", re.sub(r"^\n+", "", "\n".join(buf)))
+        elif cur == "grid":
+            out["grid"] = " ".join(buf).strip()
+        elif cur == "ask":
+            out["ask"] = " ".join(buf).strip()
+        elif cur:
+            v = " ".join(buf).strip()
+            m = re.match(r"^grid:\s*(.*)$", v, re.I)
+            if m:
+                out["choices"].append({"letter": cur.upper(), "type": "grid", "spec": m.group(1).strip()})
+            else:
+                out["choices"].append({"letter": cur.upper(), "type": "text", "text": v})
+
+    for line in text.split("\n"):
+        m = ROBOT_HEADER.match(line)
+        if m:
+            flush()
+            cur, buf = m.group(1), [m.group(2)]
+        elif cur is not None:
+            buf.append(line)
+    flush()
+    return out
+
+
+def _place_figure_in_cell(cell, spec, wpx, figcache):
+    if spec not in figcache:
+        fd, path = tempfile.mkstemp(suffix=".png")
+        os.close(fd)
+        figrender.render_to(spec, path, px=1500)
+        figcache[spec] = path
+    p = cell.add_paragraph()
+    _no_space(p, before=2, after=2)
+    run = p.add_run()
+    run.add_picture(figcache[spec], width=Inches(min(6.5, wpx / 96.0)))
+
+
+def robot_box(doc, it, figcache):
+    ri = parse_robot_item(it["content"])
+    if ri["code"]:
+        code_box(doc, ri["code"])
+    if ri["grid"]:
+        place_figure(doc, ri["grid"], hint_w(it["hint"], 200), figcache)
+    if ri["ask"]:
+        p = doc.add_paragraph()
+        _no_space(p, before=4, after=2)
+        _md_run(p, ri["ask"], bold=True, size=THEME["base_pt"])
+    choices = ri["choices"]
+    if not choices:
+        return
+    rows = (len(choices) + 1) // 2
+    t = doc.add_table(rows=rows, cols=2)
+    _set_table_full(t)
+    _no_table_borders(t)
+    for i, ch in enumerate(choices):
+        cell = t.cell(i // 2, i % 2)
+        p = cell.paragraphs[0]
+        _no_space(p, after=2)
+        _run(p, ch["letter"] + ".", bold=True, color=THEME["accent"], size=THEME["base_pt"])
+        if ch["type"] == "grid":
+            _place_figure_in_cell(cell, ch["spec"], 150, figcache)
+        else:
+            p2 = cell.add_paragraph()
+            _no_space(p2)
+            _md_run(p2, ch["text"], size=THEME["base_pt"])
+
+
 def place_figure(doc, spec, wpx, figcache):
     if spec not in figcache:
         fd, path = tempfile.mkstemp(suffix=".png")
@@ -464,6 +548,8 @@ def render_item(doc, it, figcache):
         table_box(doc, it)
     elif t == "match":
         match_box(doc, it)
+    elif t == "robot":
+        robot_box(doc, it, figcache)
     elif t == "label":
         p = doc.add_paragraph()
         _no_space(p, before=6, after=2)
