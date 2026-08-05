@@ -393,6 +393,50 @@
     return out;
   }
 
+  /* `type=mc` item content DSL — a general AP CSP-style multiple-choice
+   * question (optional stem code + optional stem figure + prompt + lettered
+   * A/B/C/... choices) lives in one row's `content` cell:
+   *   code: ...                (multi-line, until the next header)
+   *   figure: <figure spec>    (optional stem figure — any spec, see Figure
+   *                             specs in README, including a `robot ...` grid)
+   *   ask: <prompt text>
+   *   A: <choice text>  |  A: figure: <spec>   (repeatable, any letter)
+   * Same shape as type=robot's DSL, generalized: `figure:` takes any figure
+   * grammar instead of robot grids only, for non-robot AP CSP MC questions.
+   * No answer key field — those stay out of this public repo (see README). */
+  var MC_HEADER = /^(code|figure|ask|[A-Za-z]):\s?(.*)$/;
+  function parseMCItem(content) {
+    var text = String(content == null ? "" : content).replace(/\r\n/g, "\n");
+    var out = { code: "", figure: "", ask: "", choices: [] };
+    var cur = null, buf = [];
+    function flush() {
+      if (cur === "code") out.code = buf.join("\n").replace(/^\n+/, "").replace(/\s+$/, "");
+      else if (cur === "figure") out.figure = buf.join(" ").trim();
+      else if (cur === "ask") out.ask = buf.join(" ").trim();
+      else if (cur) {
+        var v = buf.join(" ").trim();
+        var m = /^figure:\s*(.*)$/i.exec(v);
+        out.choices.push(m ? { letter: cur.toUpperCase(), type: "figure", spec: m[1].trim() }
+                            : { letter: cur.toUpperCase(), type: "text", text: v });
+      }
+      buf = [];
+    }
+    text.split("\n").forEach(function (line) {
+      var m = MC_HEADER.exec(line);
+      if (m) { flush(); cur = m[1]; buf = [m[2]]; } else if (cur) buf.push(line);
+    });
+    flush();
+    return out;
+  }
+  /* Every figure spec an mc item references — the stem plus any figure
+   * choices — so figureSpecs() below can find them for rasterization. */
+  function mcItemSpecs(content) {
+    var mi = parseMCItem(content), out = [];
+    if (mi.figure) out.push(mi.figure);
+    mi.choices.forEach(function (c) { if (c.type === "figure") out.push(c.spec); });
+    return out;
+  }
+
   function figureSVG(spec) {
     if (isRobotSpec(spec)) return robotSVG(spec);
     var f = parseFigure(spec), C = f.canvas, step = 50;
@@ -479,6 +523,7 @@
     rows.forEach(function (r) {
       add(r.figure);
       if (r.type === "robot") robotItemSpecs(r.content).forEach(add);
+      if (r.type === "mc") mcItemSpecs(r.content).forEach(add);
     });
     return list;
   }
@@ -567,6 +612,23 @@
         }).join("") + "</div>";
       }
       return '<div class="robotq">' + rout + "</div>";
+    }
+    if (t === "mc") {
+      var mi = parseMCItem(it.content), mw = hintW(it.hint, 200), mout = "";
+      var mstem = "";
+      if (mi.code) mstem += '<pre class="code">' + esc(mi.code) + "</pre>";
+      if (mi.figure) mstem += '<div class="fig" style="max-width:' + mw + 'px">' + figureSVG(mi.figure) + "</div>";
+      if (mstem) mout += '<div class="rstem">' + mstem + "</div>";
+      if (mi.ask) mout += '<div class="rask">' + mdInline(mi.ask) + "</div>";
+      if (mi.choices.length) {
+        mout += '<div class="rchoices">' + mi.choices.map(function (ch) {
+          var body = ch.type === "figure"
+            ? '<div class="fig" style="max-width:150px">' + figureSVG(ch.spec) + "</div>"
+            : '<span class="rtext">' + mdInline(ch.text) + "</span>";
+          return '<div class="rchoice"><span class="rlet">' + esc(ch.letter) + ".</span>" + body + "</div>";
+        }).join("") + "</div>";
+      }
+      return '<div class="mcq">' + mout + "</div>";
     }
     if (t === "label") return '<div class="ilabel">' + mdInline(it.content) + "</div>";
     if (t === "lines") return lines(hintN(it.hint, 3));
@@ -775,7 +837,7 @@
 ".ic{background:var(--shade);font-family:Consolas,monospace;font-size:0.92em;padding:0 3px}",
 ".fig{max-width:var(--fig-max);margin:8px 0}.fig svg{display:block;width:100%;height:auto}",
 ".figcols{display:flex;gap:8px}.figcols .fig{margin:8px 0;flex:0 0 auto}",
-".robotq{margin:8px 0}",
+".robotq,.mcq{margin:8px 0}",
 ".rstem{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}",
 ".rstem .code{flex:1 1 220px;margin:0}.rstem .fig{flex:0 0 auto;margin:0}",
 ".rask{font-weight:700;margin:8px 0 6px}",
@@ -806,7 +868,7 @@
     tableRows: tableRows, matchPairs: matchPairs, itemHTML: itemHTML, itemsHTML: itemsHTML,
     itemsBlocks: itemsBlocks, warmupBlocks: warmupBlocks, fillGridsHTML: fillGridsHTML,
     parseRobot: parseRobot, robotSVG: robotSVG, drawRobot: drawRobot,
-    parseRobotItem: parseRobotItem, isRobotSpec: isRobotSpec
+    parseRobotItem: parseRobotItem, isRobotSpec: isRobotSpec, parseMCItem: parseMCItem
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof window !== "undefined") window.L = API;

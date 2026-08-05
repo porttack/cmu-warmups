@@ -1159,3 +1159,170 @@ A: MOVE_FORWARD() is called with no check first — the code should test CAN_MOV
 B: The wall should be removed instead of changing the code.
 C: ROTATE_LEFT() is missing before the loop, so the robot faces the wrong way.
 D: REPEAT should be REPEAT_UNTIL(CAN_MOVE(forward)) so the robot waits for the wall to disappear.",q,
+csp,2,11,w11,meta,0,topic,Variables and data,,
+csp,2,11,w11,meta,1,ican,I can trace variable assignment and reassignment.,,
+csp,2,11,w11,meta,2,ican,"I can identify a variable's data type (integer, string, boolean).",,
+csp,2,11,w11,vocab,3,vocab,variable,n=2;q,
+csp,2,11,w11,vocab,4,vocab,assignment operator (=),n=2;q,
+csp,2,11,w11,vocab,5,vocab,data type,n=2;q,
+csp,2,11,w11,vocab,6,vocab,string,n=2;q,
+csp,2,11,w11,part1,7,mc,"code:
+x = 5
+y = '5'
+ask: Which statement is true about x and y after this code runs?
+A: x and y store the exact same value and type.
+B: x stores an integer and y stores a string, even though they display the same digit.
+C: x and y are both strings.
+D: This code causes an error because two variables can't hold the same digit.",q,
+csp,2,11,w11,part1,8,mc,"code:
+a = 3
+b = 4
+a = b
+b = 7
+ask: What are the values of a and b after this code runs?
+A: a = 3, b = 4
+B: a = 4, b = 7
+C: a = 4, b = 4
+D: a = 7, b = 7",q,
+csp,2,11,w11,part2,9,mc,"figure: canvas=160; grid=off; rect 8,35,65,90,silver; text 28,85,x; rect 88,35,65,90,silver; text 108,85,y
+ask: The diagram shows two separate memory boxes, x and y. After `x = 10`, `y = 20`, `temp = x`, `x = y`, `y = temp` all execute, what are the final values of x and y?
+A: x = 10, y = 20 (unchanged)
+B: x = 20, y = 10 (swapped)
+C: x = 10, y = 10
+D: An error occurs because temp is used before it is given a starting value.",w=240;q,
+csp,2,12,w12,meta,0,topic,Boolean expressions and comparisons,,
+csp,2,12,w12,meta,1,ican,"I can evaluate comparison operators (>, <, ==, !=).",,
+csp,2,12,w12,meta,2,ican,I can evaluate AND / OR / NOT boolean expressions.,,
+csp,2,12,w12,vocab,3,vocab,boolean expression,n=2;q,
+csp,2,12,w12,vocab,4,vocab,comparison operator,n=2;q,
+csp,2,12,w12,vocab,5,vocab,AND / OR / NOT,n=2;q,
+csp,2,12,w12,vocab,6,vocab,relational operator,n=2;q,
+csp,2,12,w12,part1,7,mc,"code:
+a = 7
+b = 3
+ask: What is the value of `(a > b) AND (a == 7)`?
+A: True
+B: False
+C: An error, because comparisons cannot be combined with AND
+D: 7",q,
+csp,2,12,w12,part1,8,mc,"code:
+x = 5
+y = 10
+ask: Which expression evaluates to True?
+A: `x > y`
+B: `x == y`
+C: `NOT(x < y)`
+D: `(x < y) AND NOT(x == y)`",q,
+csp,2,12,w12,part2,9,mc,"code:
+temp = 68
+IF ((temp > 65) AND (temp < 90))
+{
+  DISPLAY('swim weather')
+}
+ELSE
+{
+  DISPLAY('not swim weather')
+}
+ask: What does this code display?
+A: swim weather
+B: not swim weather
+C: Nothing, because temp is never compared to anything
+D: Both messages are displayed, one after the other",q,
+csp,2,13,w13,meta,0,topic,Lists and indices,,
+csp,2,13,w13,meta,1,ican,I can find the value at a given index in a list.,,
+csp,2,13,w13,meta,2,ican,I can trace APPEND and REMOVE operations on a list.,,
+csp,2,13,w13,vocab,3,vocab,list,n=2;q,
+csp,2,13,w13,vocab,4,vocab,index,n=2;q,
+csp,2,13,w13,vocab,5,vocab,"APPEND(list, item)",n=2;q,
+csp,2,13,w13,vocab,6,vocab,"REMOVE(list, index)",n=2;q,
+csp,2,13,w13,part1,7,mc,"ask: A list is defined as `numbers = [10, 20, 30, 40]`. Using the AP CSP convention where the first item is index 0, what is the value of `numbers[2]`?
+A: 10
+B: 20
+C: 30
+D: 40",q,
+csp,2,13,w13,part1,8,mc,"code:
+fruits = ['apple', 'banana', 'cherry']
+APPEND(fruits, 'date')
+REMOVE(fruits, 0)
+ask: What are the contents of fruits after this code runs?
+A: ['apple', 'banana', 'cherry', 'date']
+B: ['banana', 'cherry', 'date']
+C: ['date', 'apple', 'banana', 'cherry']
+D: ['banana', 'cherry']",q,
+csp,2,13,w13,part2,9,mc,"figure: canvas=150; grid=off; rect 5,45,28,60; text 13,85,10; rect 41,45,28,60; text 49,85,20; rect 77,45,28,60; text 85,85,30; rect 113,45,28,60; text 121,85,40; text 15,30,0; text 51,30,1; text 87,30,2; text 123,30,3
+ask: The diagram shows a list at indices 0 through 3. Which expression retrieves the value 30?
+A: `numbers[1]`
+B: `numbers[2]`
+C: `numbers[3]`
+D: `numbers[30]`",w=240;q,
+csp,2,14,w14,meta,0,topic,Procedures with parameters and return values,,
+csp,2,14,w14,meta,1,ican,I can trace a procedure call that takes parameters.,,
+csp,2,14,w14,meta,2,ican,I can determine what a procedure with a RETURN statement returns.,,
+csp,2,14,w14,vocab,3,vocab,procedure,n=2;q,
+csp,2,14,w14,vocab,4,vocab,parameter,n=2;q,
+csp,2,14,w14,vocab,5,vocab,argument,n=2;q,
+csp,2,14,w14,vocab,6,vocab,RETURN,n=2;q,
+csp,2,14,w14,part1,7,mc,"code:
+PROCEDURE double(n)
+{
+  RETURN (n * 2)
+}
+result = double(6)
+ask: What is the value of result after this code runs?
+A: 2
+B: 6
+C: 12
+D: An error, because double is not a built-in procedure",q,
+csp,2,14,w14,part1,8,mc,"code:
+PROCEDURE greet(name)
+{
+  DISPLAY('Hello, ' + name)
+}
+greet('Ana')
+greet('Sam')
+ask: How many times does this program call the DISPLAY procedure?
+A: 0
+B: 1
+C: 2
+D: 4",q,
+csp,2,14,w14,part2,9,mc,"code:
+PROCEDURE mystery(a, b)
+{
+  IF (a > b)
+  {
+    RETURN a
+  }
+  ELSE
+  {
+    RETURN b
+  }
+}
+x = mystery(4, 9)
+y = mystery(x, 2)
+ask: What is the value of y after this code runs?
+A: 2
+B: 4
+C: 9
+D: 13",q,
+csp,2,15,w15,meta,0,topic,Algorithms and efficiency,,
+csp,2,15,w15,meta,1,ican,I can trace a linear search through a list.,,
+csp,2,15,w15,meta,2,ican,I can compare two algorithms by how their running time grows with input size.,,
+csp,2,15,w15,vocab,3,vocab,algorithm,n=2;q,
+csp,2,15,w15,vocab,4,vocab,linear search,n=2;q,
+csp,2,15,w15,vocab,5,vocab,efficient algorithm,n=2;q,
+csp,2,15,w15,vocab,6,vocab,brute-force algorithm,n=2;q,
+csp,2,15,w15,part1,7,mc,"ask: A linear search checks each item in a list one at a time, in order, until it finds the target or reaches the end of the list. In the worst case, how many items must a linear search check in a list of 100 items?
+A: 1
+B: 10
+C: 50
+D: 100",q,
+csp,2,15,w15,part1,8,mc,"ask: As the size of the input to an algorithm doubles, the number of steps it takes also roughly doubles. Which best describes this algorithm's efficiency?
+A: Its running time grows exponentially with input size.
+B: Its running time grows linearly with input size.
+C: Its running time is constant, independent of input size.
+D: The algorithm is undecidable.",q,
+csp,2,15,w15,part2,9,mc,"ask: Two algorithms solve the same problem. Algorithm 1 checks every possible combination of inputs, no matter what. Algorithm 2 uses a shortcut that skips combinations that cannot possibly be correct, but still finds the same answer. As the input size grows very large, which statement is most likely true?
+A: Algorithm 1 will run faster because checking every possibility guarantees it never makes a mistake.
+B: Algorithm 2 will run faster because it does less work by skipping impossible combinations while still finding the correct answer.
+C: Both algorithms will always take exactly the same amount of time, since they solve the same problem.
+D: Neither algorithm's efficiency can be compared unless they are both run on the same computer.",q,

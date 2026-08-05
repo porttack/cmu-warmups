@@ -71,9 +71,9 @@ pages unless you want minima's header landing in the middle of a printed workboo
   `figure`, `label`, `lines`, `note` (bordered callout box), `error` (a Python
   error message, shown shaded and monospace with an automatic "Python says:"
   label), `table` (a bordered trace/data table), `match` (a two-column
-  matching exercise), `robot` (an AP CSP robot-grid multiple-choice question).
-  An unrecognised `type` value falls back to a plain prompt rather than
-  throwing.
+  matching exercise), `robot` (an AP CSP robot-grid multiple-choice question),
+  `mc` (a general AP CSP-style multiple-choice question). An unrecognised
+  `type` value falls back to a plain prompt rather than throwing.
 - **hint** — `n=N` writing lines for a prompt or vocab term; `w=NNN` display width
   for a figure; `h=NN` cell height in px for a table; `head=0` on a table to
   treat every row as data (no header row); `cols=N` on a figure to sit it
@@ -144,6 +144,37 @@ Common `type`/`hint` combinations, since the two columns interact:
   carries `w=NNN` (the stem grid's display width, default 200) and the
   usual `q` token; `robot` rows ignore `n=`. No answer-key field — keep
   answer keys out of this repo (see "Using your own spreadsheet" below).
+- **General AP CSP multiple-choice question** — `type=mc`. Same shape as
+  `type=robot` above — a whole MC question in one row's `content` cell,
+  using the same Multi-line content cell — but generalized: `figure:`
+  replaces `grid:` and accepts *any* figure spec (a plain grid, a
+  coordinate-plane shape, or a `robot ...` grid), not robot grids only, so
+  it covers the rest of the AP CSP MC question styles (variables and data,
+  lists, procedures, boolean logic, abstraction, algorithms, binary,
+  impact of computing, …) that don't need a robot grid at all:
+
+  ```
+  code:
+  count = 0
+  REPEAT 4 TIMES {
+    count = count + 2
+  }
+  ask: What value does `count` have after this code runs?
+  A: `2`
+  B: `4`
+  C: `6`
+  D: `8`
+  ```
+
+  `code:` and `figure:` are both optional (a question can be code-only,
+  figure-only, text-only, or any mix); `ask:` is the prompt. Each lettered
+  line is one choice — a `figure: <spec>` value renders as a mini figure,
+  anything else renders as inline-markdown text (backticks for a short
+  code snippet work well for "which expression/code segment" choices).
+  `hint` still carries `w=NNN` (the stem figure's display width, default
+  200) and the usual `q` token; `mc` rows ignore `n=`. No answer-key field
+  — keep answer keys out of this repo (see "Using your own spreadsheet"
+  below).
 - **Anything else** — an unrecognised `type` renders exactly like `p`
   (markdown-enabled text plus `hint`-controlled writing lines), so a typo in
   this column degrades gracefully instead of breaking the page.

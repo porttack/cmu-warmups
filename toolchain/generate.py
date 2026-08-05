@@ -391,6 +391,49 @@ def parse_robot_item(content):
     return out
 
 
+MC_HEADER = re.compile(r"^(code|figure|ask|[A-Za-z]):\s?(.*)$")
+
+
+def parse_mc_item(content):
+    """Parse a type=mc row's `content` DSL — a general AP CSP-style MC
+    question (stem code + stem figure + prompt + lettered A/B/C/... choices):
+        code: ...                (multi-line, until the next header)
+        figure: <figure spec>    (optional stem figure — any spec, incl. robot)
+        ask: <prompt text>
+        A: <choice text>  |  A: figure: <spec>   (repeatable, any letter)
+    Mirrors parseMCItem() in wblib.js exactly — same shape as parse_robot_item
+    above, generalized: `figure:` takes any figure grammar instead of robot
+    grids only. No answer-key field — those stay out of this public repo."""
+    text = "" if content is None else str(content).replace("\r\n", "\n")
+    out = {"code": "", "figure": "", "ask": "", "choices": []}
+    cur, buf = None, []
+
+    def flush():
+        if cur == "code":
+            out["code"] = re.sub(r"\s+$", "", re.sub(r"^\n+", "", "\n".join(buf)))
+        elif cur == "figure":
+            out["figure"] = " ".join(buf).strip()
+        elif cur == "ask":
+            out["ask"] = " ".join(buf).strip()
+        elif cur:
+            v = " ".join(buf).strip()
+            m = re.match(r"^figure:\s*(.*)$", v, re.I)
+            if m:
+                out["choices"].append({"letter": cur.upper(), "type": "figure", "spec": m.group(1).strip()})
+            else:
+                out["choices"].append({"letter": cur.upper(), "type": "text", "text": v})
+
+    for line in text.split("\n"):
+        m = MC_HEADER.match(line)
+        if m:
+            flush()
+            cur, buf = m.group(1), [m.group(2)]
+        elif cur is not None:
+            buf.append(line)
+    flush()
+    return out
+
+
 def _place_figure_in_cell(cell, spec, wpx, figcache):
     if spec not in figcache:
         fd, path = tempfile.mkstemp(suffix=".png")
@@ -426,6 +469,36 @@ def robot_box(doc, it, figcache):
         _no_space(p, after=2)
         _run(p, ch["letter"] + ".", bold=True, color=THEME["accent"], size=THEME["base_pt"])
         if ch["type"] == "grid":
+            _place_figure_in_cell(cell, ch["spec"], 150, figcache)
+        else:
+            p2 = cell.add_paragraph()
+            _no_space(p2)
+            _md_run(p2, ch["text"], size=THEME["base_pt"])
+
+
+def mc_box(doc, it, figcache):
+    mi = parse_mc_item(it["content"])
+    if mi["code"]:
+        code_box(doc, mi["code"])
+    if mi["figure"]:
+        place_figure(doc, mi["figure"], hint_w(it["hint"], 200), figcache)
+    if mi["ask"]:
+        p = doc.add_paragraph()
+        _no_space(p, before=4, after=2)
+        _md_run(p, mi["ask"], bold=True, size=THEME["base_pt"])
+    choices = mi["choices"]
+    if not choices:
+        return
+    rows = (len(choices) + 1) // 2
+    t = doc.add_table(rows=rows, cols=2)
+    _set_table_full(t)
+    _no_table_borders(t)
+    for i, ch in enumerate(choices):
+        cell = t.cell(i // 2, i % 2)
+        p = cell.paragraphs[0]
+        _no_space(p, after=2)
+        _run(p, ch["letter"] + ".", bold=True, color=THEME["accent"], size=THEME["base_pt"])
+        if ch["type"] == "figure":
             _place_figure_in_cell(cell, ch["spec"], 150, figcache)
         else:
             p2 = cell.add_paragraph()
@@ -550,6 +623,8 @@ def render_item(doc, it, figcache):
         match_box(doc, it)
     elif t == "robot":
         robot_box(doc, it, figcache)
+    elif t == "mc":
+        mc_box(doc, it, figcache)
     elif t == "label":
         p = doc.add_paragraph()
         _no_space(p, before=6, after=2)
