@@ -768,6 +768,7 @@
 ":root{--line-h:30px;--fs:13pt;--ink:#111;--rule:#111;--shade:#eee;--accent:#1f3a5f;--fig-max:230px}",
 "body{margin:0;background:#f4f4f6;font-family:'Segoe UI',Arial,sans-serif;color:var(--ink)}",
 ".page{background:#fff;width:8.5in;min-height:11in;margin:16px auto;padding:0.6in 0.7in;box-shadow:0 1px 6px rgba(0,0,0,.15);page-break-after:always;font-size:var(--fs)}",
+".page:last-child{page-break-after:auto}", // no forced break after the final page — printers otherwise emit one extra blank page
 ".hdr{width:100%;border-collapse:collapse;margin-bottom:6px}",
 ".hdr td{border:1px solid var(--rule);padding:16px 6px 5px;font-size:10pt;vertical-align:bottom}",
 ".titlebar{background:var(--accent);color:#fff;padding:7px 10px;font-weight:600;border-radius:2px}",

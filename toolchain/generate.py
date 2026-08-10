@@ -311,6 +311,8 @@ def table_box(doc, it):
     t = doc.add_table(rows=len(trows), cols=ncols)
     t.style = "Table Grid"
     _set_table_full(t)
+    for ci in range(ncols):
+        t.columns[ci].width = Inches(6.5 / ncols)
     for ri, cells in enumerate(trows):
         is_head = (not no_head) and ri == 0
         row = t.rows[ri]

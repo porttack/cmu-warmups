@@ -177,11 +177,13 @@
     var noHead = L.hintNoHead(it.hint);
     var rowH = hintH(it.hint, null);
     var rowTwips = rowH ? Math.round(rowH * 15) : THEME.lineTwips;
+    var ncols = trows.reduce(function (n, r) { return Math.max(n, r.length); }, 1);
+    var wpct = Math.floor(100 / ncols);
     var rows = trows.map(function (cells, ri) {
       var isHead = !noHead && ri === 0;
       var tds = cells.map(function (c) {
         return cell([para(mdRuns(c, { size: THEME.base, bold: isHead }))],
-          isHead ? { shade: THEME.shade } : {});
+          isHead ? { wpct: wpct, shade: THEME.shade } : { wpct: wpct });
       });
       var opts = { children: tds };
       if (!isHead) opts.height = { value: rowTwips, rule: D.HeightRule.ATLEAST };
