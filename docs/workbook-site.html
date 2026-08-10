@@ -164,7 +164,7 @@ function getMeasureHost() {
 function measurePageEl() {
   var page = document.createElement("section");
   page.className = "page";
-  page.style.cssText = "height:11in;min-height:0;overflow:hidden";
+  page.style.cssText = "height:10.8in;min-height:0;overflow:hidden"; // matches .page's printed height in wblib.js
   getMeasureHost().appendChild(page);
   return page;
 }

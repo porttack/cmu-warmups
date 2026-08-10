@@ -801,7 +801,13 @@
 "*{box-sizing:border-box}",
 ":root{--line-h:30px;--fs:13pt;--ink:#111;--rule:#111;--shade:#eee;--accent:#1f3a5f;--fig-max:230px}",
 "body{margin:0;background:#f4f4f6;font-family:'Segoe UI',Arial,sans-serif;color:var(--ink)}",
-".page{background:#fff;width:8.5in;min-height:11in;margin:16px auto;padding:0.6in 0.7in;box-shadow:0 1px 6px rgba(0,0,0,.15);page-break-after:always;font-size:var(--fs)}",
+// .page targets 8.3x10.8in rather than the full 8.5x11in sheet — most
+// printers can't actually print edge-to-edge, so content sized to the full
+// sheet forces users to manually scale down (e.g. to 90-95%) to avoid
+// clipping. The 0.1in gap this leaves on every edge is reproduced in print
+// (see the @media print rule below), so it's real paper margin, not just a
+// screen-preview affordance.
+".page{background:#fff;width:8.3in;min-height:10.8in;margin:16px auto;padding:0.6in 0.7in;box-shadow:0 1px 6px rgba(0,0,0,.15);page-break-after:always;font-size:var(--fs)}",
 ".page:last-child{page-break-after:auto}", // no forced break after the final page — printers otherwise emit one extra blank page
 ".hdr{width:100%;border-collapse:collapse;margin-bottom:6px}",
 ".hdr td{border:1px solid var(--rule);padding:16px 6px 5px;font-size:10pt;vertical-align:bottom}",
@@ -853,7 +859,7 @@
 ".wcard{display:block;width:100%;text-align:left;border:1px solid #ccd;background:#fff;padding:8px 10px;margin:4px 0;border-radius:4px;cursor:pointer}",
 ".wcard b{display:block}.wcard span{color:#666;font-size:12px}",
 "@page{size:letter;margin:0}",
-"@media print{body{background:#fff}.page{margin:0;box-shadow:none;width:auto;min-height:auto}.noprint{display:none!important}}"
+"@media print{body{background:#fff}.page{margin:0.1in auto;box-shadow:none;min-height:auto}.noprint{display:none!important}}"
     ].join("\n");
   }
 
