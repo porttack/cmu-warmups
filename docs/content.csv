@@ -1326,3 +1326,44 @@ A: Algorithm 1 will run faster because checking every possibility guarantees it 
 B: Algorithm 2 will run faster because it does less work by skipping impossible combinations while still finding the correct answer.
 C: Both algorithms will always take exactly the same amount of time, since they solve the same problem.
 D: Neither algorithm's efficiency can be compared unless they are both run on the same computer.",q,
+cs0,0,3,w3,meta,0,topic,Point by Point,,
+cs0,0,3,w3,meta,1,ican,"I can plot a point at (x, y) on the canvas.",,
+cs0,0,3,w3,meta,2,ican,"I can read a point's (x, y) coordinates off a grid.",,
+cs0,0,3,w3,meta,3,reflect,One thing I remember from Program Your Teacher:,,
+cs0,0,3,w3,meta,4,checkin,"Check-in — confidence meter: on (x, y) points I feel (solid / okay / shaky):",,
+cs0,0,3,w3,vocab,5,vocab,x-coordinate,n=2,
+cs0,0,3,w3,vocab,6,vocab,y-coordinate,n=2,
+cs0,0,3,w3,part1,7,note,"A point is always (x, y) — x first, y second. x counts ACROSS from the left edge; y counts DOWN from the top edge. (0, 0) is the TOP-LEFT corner, not the center.",q,
+cs0,0,3,w3,part1,8,label,PLOT ON THE LEFT  ·  READ ON THE RIGHT,q,
+cs0,0,3,w3,part1,9,p,"Plot and label these three points on the LEFT grid: (100, 100)  (300, 100)  (200, 350).",n=0;q,
+cs0,0,3,w3,part1,10,p,"Read and label these three dots on the RIGHT grid, the (x, y) way. **H is done for you: H is (300, 150).** Now find G and I.",n=0;q,
+cs0,0,3,w3,part1,11,figure,,w=200;cols=2,grid
+cs0,0,3,w3,part1,12,figure,,w=200;cols=2,"grid; dot 120,80; text 134,74,G; dot 300,150; text 314,144,H; dot 200,320; text 214,314,I"
+cs0,0,3,w3,part1,13,p,"One dot sits at (100, 350). Is it in the TOP or BOTTOM half of the canvas? The LEFT or RIGHT half? Explain how you know without looking at a picture.",n=2;q,
+cs0,0,3,w3,part1,14,p,"Fix this false statement: ""y counts down, so a bigger y means higher up on the screen.""",n=2;q,
+cs0,0,3,w3,part2,15,label,A circle is just a point plus one more number.,q,
+cs0,0,3,w3,part2,16,code,"Circle(centerX, centerY, radius)",q,
+cs0,0,3,w3,part2,17,p,"The LEFT circle is Circle(200, 200, 80). Which two numbers are its CENTER point? Which number is its RADIUS?",n=1;q,
+cs0,0,3,w3,part2,18,p,"PREDICT for the RIGHT grid — two circles, both radius 60, centered at (100, 100) and (300, 300). Do they touch, overlap, or stay apart? Sketch your guess, then explain your reasoning in one sentence.",n=1;q,
+cs0,0,3,w3,part2,19,figure,,w=200;cols=2,"grid; circle 200,200,80; dot 200,200"
+cs0,0,3,w3,part2,20,figure,,w=200;cols=2,grid
+cs0,0,4,w4,meta,0,topic,Meet the Circle,,
+cs0,0,4,w4,meta,1,ican,"I can name the job of each number inside Circle(x, y, r).",,
+cs0,0,4,w4,meta,2,ican,I can predict how a circle changes when I change one number.,,
+cs0,0,4,w4,meta,3,reflect,Point by Point was,,
+cs0,0,4,w4,meta,4,checkin,Check-in: one question I still have about circles:,,
+cs0,0,4,w4,vocab,5,vocab,Circle(),n=2,
+cs0,0,4,w4,vocab,6,vocab,radius,n=2,
+cs0,0,4,w4,vocab,7,vocab,center,n=2,
+cs0,0,4,w4,part1,8,p,Label the job of each number below. Word bank (out of order): **radius   centerY   centerX**,n=0;q,
+cs0,0,4,w4,part1,9,code,"Circle( 250 , 150 , 60 )",q,
+cs0,0,4,w4,part1,10,lines,,n=1,
+cs0,0,4,w4,part1,11,p,"PREDICT — sketch BOTH on one grid: Circle(120, 120, 50) and Circle(300, 280, 90).",n=0;q,
+cs0,0,4,w4,part1,12,figure,,w=230,grid
+cs0,0,4,w4,part1,13,p,Two circles share the same radius but sit at different centers. Are they the same SIZE? Are they in the same PLACE? Explain the difference between size and position.,n=2;q,
+cs0,0,4,w4,part2,14,p,WRITE THE CODE for this picture — read the grid for the radius:,n=0;q,
+cs0,0,4,w4,part2,15,figure,,w=200,"grid; circle 200,200,60; dot 200,200"
+cs0,0,4,w4,part2,16,lines,,n=1,
+cs0,0,4,w4,part2,17,p,"SHRINKING TARGET — sketch three circles, all centered on the same point: Circle(200,200,120), then Circle(200,200,70), then Circle(200,200,20).",n=0;q,
+cs0,0,4,w4,part2,18,figure,,w=160,grid=off
+cs0,0,4,w4,part2,19,p,"A classmate says, ""A bigger radius always makes the circle move."" Are they right? Use the word CENTER in your answer.",n=2;q,
