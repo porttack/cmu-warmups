@@ -53,4 +53,5 @@ Full documentation, the Python build tools, and the source live in the
 
 <small>An independent project by a classroom teacher. Not affiliated with,
 authored by, or endorsed by Carnegie Mellon University or CMU CS Academy.
-Materials here are shared under CC BY-NC 4.0; the code is MIT licensed.</small>
+Materials here are shared under CC BY-NC 4.0; the code is MIT licensed.
+<a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a>.</small>
